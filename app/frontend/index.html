@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nashville Guitar Finder</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --panel-2: #1f232c;
+      --border: #2a2f3a;
+      --text: #e7e9ee;
+      --muted: #9aa3b2;
+      --accent: #d9a441;
+      --accent-2: #6ea8fe;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      padding: 24px 20px 8px;
+      text-align: center;
+    }
+    header h1 { margin: 0; font-size: 1.6rem; letter-spacing: 0.3px; }
+    header p { margin: 6px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 16px 20px 60px; }
+    form.search {
+      display: flex;
+      gap: 10px;
+      margin: 18px 0 6px;
+    }
+    form.search input {
+      flex: 1;
+      padding: 14px 16px;
+      font-size: 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      outline: none;
+    }
+    form.search input:focus { border-color: var(--accent-2); }
+    form.search button {
+      padding: 0 22px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #1a1400;
+      cursor: pointer;
+    }
+    form.search button:disabled { opacity: 0.6; cursor: default; }
+    .examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+    .examples button {
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .examples button:hover { color: var(--text); border-color: var(--accent-2); }
+    /* No-LLM filter panel */
+    details.filters {
+      margin: 12px 0 4px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 14px 0;
+    }
+    details.filters summary {
+      cursor: pointer; padding: 10px 0; font-weight: 600; color: var(--text);
+      list-style: none;
+    }
+    details.filters summary .sub { font-weight: 400; font-size: 0.82rem; color: var(--muted); margin-left: 8px; }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px; padding: 6px 0 14px;
+    }
+    .filter-field { display: flex; flex-direction: column; gap: 4px; }
+    .filter-field label { font-size: 0.78rem; color: var(--muted); }
+    .filter-field select, .filter-field input {
+      padding: 9px 10px; font-size: 0.9rem; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      outline: none;
+    }
+    .filter-field select:focus, .filter-field input:focus { border-color: var(--accent-2); }
+    /* Searchable (type-to-filter) inputs get a magnifier cue so they don't read as scroll-only. */
+    .filter-field > input[list] {
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239aa3b2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='7'/><line x1='21' y1='21' x2='16.65' y2='16.65'/></svg>");
+      background-repeat: no-repeat;
+      background-position: 10px center;
+      padding-left: 32px;
+    }
+    .range-row { display: flex; gap: 6px; }
+    .range-row input, .range-row select { width: 100%; }
+    .filter-actions { display: flex; gap: 10px; padding: 0 0 12px; }
+    .filter-actions button {
+      padding: 9px 18px; font-size: 0.9rem; font-weight: 600; border-radius: 8px; cursor: pointer;
+    }
+    .filter-actions .clear { border: 1px solid var(--border); background: var(--panel-2); color: var(--muted); }
+    .filter-actions .clear:hover { color: var(--text); }
+    .card .brand { cursor: pointer; }
+    .card .brand:hover { text-decoration: underline; }
+    .status { color: var(--muted); font-size: 0.9rem; min-height: 20px; margin: 8px 2px; }
+    /* "Load more": fetches the next page of results from the server (server-side
+       pagination); hidden once everything is shown. */
+    .load-more-wrap { display: flex; justify-content: center; margin: 20px 0 4px; }
+    .load-more-wrap button {
+      padding: 10px 22px; font-size: 0.9rem; font-weight: 600; border-radius: 10px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    }
+    .load-more-wrap button:hover { border-color: var(--accent-2); }
+    /* Results bar: status on the left, standalone sort on the right. The sort
+       control governs ALL displayed results (chat, suggestions, filtered) alike. */
+    .results-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-top: 8px;
+    }
+    .sort-control { display: flex; align-items: center; gap: 8px; }
+    .sort-control label { font-size: 0.8rem; color: var(--muted); }
+    .sort-control select {
+      padding: 8px 10px; font-size: 0.88rem; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      outline: none; cursor: pointer;
+    }
+    .sort-control select:focus { border-color: var(--accent-2); }
+    .section-title {
+      margin: 26px 2px 2px; font-size: 1.05rem; font-weight: 700; color: var(--text);
+    }
+    .section-title .sub { font-weight: 400; font-size: 0.85rem; color: var(--muted); margin-left: 8px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card .imgwrap {
+      aspect-ratio: 1 / 1;
+      background: #0b0d11;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .card a.imglink { display: block; width: 100%; height: 100%; }
+    .card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.15s ease; }
+    .card a.imglink:hover img { transform: scale(1.04); }
+    .card .noimg { color: var(--muted); font-size: 0.8rem; }
+    .card .body { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .card .brand { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--accent); }
+    .card a.model {
+      font-size: 0.98rem; font-weight: 600; line-height: 1.25;
+      color: var(--text); text-decoration: none;
+    }
+    .card a.model:hover { color: var(--accent-2); text-decoration: underline; }
+    .card .meta { color: var(--muted); font-size: 0.82rem; }
+    .card .price { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+    .card .desc-btn {
+      align-self: flex-start; margin-top: 2px;
+      background: none; border: none; padding: 0;
+      color: var(--accent-2); font-size: 0.82rem; font-weight: 600;
+      cursor: pointer;
+    }
+    .card .desc-btn:hover { text-decoration: underline; }
+    .card .foot {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+    .card .store { color: var(--muted); }
+    .card a.view { color: var(--accent-2); text-decoration: none; font-weight: 600; }
+    .card a.view:hover { text-decoration: underline; }
+    /* Description modal */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      align-items: center; justify-content: center;
+      padding: 20px; z-index: 100;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 640px; width: 100%;
+      max-height: 80vh; display: flex; flex-direction: column;
+    }
+    .modal .modal-head {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--border);
+    }
+    .modal .modal-head .brand { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--accent); }
+    .modal .modal-head .model { font-size: 1.05rem; font-weight: 700; line-height: 1.3; margin-top: 2px; }
+    .modal .modal-close {
+      background: none; border: none; color: var(--muted);
+      font-size: 1.5rem; line-height: 1; cursor: pointer; padding: 0 4px;
+    }
+    .modal .modal-close:hover { color: var(--text); }
+    .modal .modal-body {
+      padding: 16px 18px; overflow: auto;
+      color: var(--text); font-size: 0.92rem; line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .modal .modal-foot {
+      padding: 12px 18px; border-top: 1px solid var(--border); text-align: right;
+    }
+    .modal .modal-foot a { color: var(--accent-2); text-decoration: none; font-weight: 600; }
+    .modal .modal-foot a:hover { text-decoration: underline; }
+    details.debug { margin-top: 18px; color: var(--muted); }
+    details.debug pre {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px; overflow: auto; font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Nashville Guitar Finder</h1>
+    <p>Ask in plain English. Results come only from real dealer inventory.</p>
+  </header>
+  <div class="wrap">
+    <form class="search" id="searchForm">
+      <input id="q" type="text" autocomplete="off"
+             placeholder="e.g. show me Gibson ES-335s under $10,000" />
+      <button id="go" type="submit">Search</button>
+    </form>
+    <div class="examples" id="examples">
+      <button type="button" id="resetChip">Show all inventory</button>
+      <button type="button">Gibson ES-335 under $10k</button>
+      <button type="button">most recent Stratocaster listings</button>
+      <button type="button">acoustic guitars from the 1960s</button>
+      <button type="button">cheapest Martin acoustics</button>
+    </div>
+    <details class="filters" id="filters">
+      <summary>Filters <span class="sub" id="filtersContext"></span></summary>
+      <div class="filter-grid">
+        <div class="filter-field">
+          <label for="fModel">Model</label>
+          <input id="fModel" type="text" list="dlModels" autocomplete="off" placeholder="Type to search models…" />
+          <datalist id="dlModels"></datalist>
+        </div>
+        <div class="filter-field">
+          <label for="fBrand">Brand</label>
+          <input id="fBrand" type="text" list="dlBrands" autocomplete="off" placeholder="Type to search brands…" />
+          <datalist id="dlBrands"></datalist>
+        </div>
+        <div class="filter-field">
+          <label for="fStore">Store</label>
+          <select id="fStore"><option value="">Any store</option></select>
+        </div>
+        <div class="filter-field">
+          <label for="fCategory">Category</label>
+          <select id="fCategory"><option value="">Any category</option></select>
+        </div>
+        <div class="filter-field">
+          <label>Year</label>
+          <div class="range-row">
+            <select id="fYearMin"><option value="">From</option></select>
+            <select id="fYearMax"><option value="">To</option></select>
+          </div>
+        </div>
+        <div class="filter-field">
+          <label>Price ($)</label>
+          <div class="range-row">
+            <input id="fPriceMin" type="number" inputmode="numeric" placeholder="Min" />
+            <input id="fPriceMax" type="number" inputmode="numeric" placeholder="Max" />
+          </div>
+        </div>
+        <div class="filter-field">
+          <label for="fListed">Date listed</label>
+          <select id="fListed">
+            <option value="">Any time</option>
+            <option value="1">Last 24 hours</option>
+            <option value="3">Last 3 days</option>
+            <option value="7">Last week</option>
+            <option value="30">Last month</option>
+            <option value="90">Last 3 months</option>
+          </select>
+        </div>
+      </div>
+      <div class="filter-actions">
+        <button type="button" class="clear" id="fClear">Clear</button>
+      </div>
+    </details>
+    <div class="results-bar" id="resultsBar">
+      <div class="status" id="status"></div>
+      <div class="sort-control" id="sortControl" style="display:none">
+        <label for="fSort">Sort</label>
+        <select id="fSort">
+          <option value="recent">Most recent</option>
+          <option value="price_asc">Price: low to high</option>
+          <option value="price_desc">Price: high to low</option>
+          <option value="store">By store</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="load-more-wrap" id="loadMoreWrap" style="display:none">
+      <button type="button" id="loadMore">Load more</button>
+    </div>
+    <div id="suggestWrap" style="display:none">
+      <div class="section-title">You might also like
+        <span class="sub">similar instruments in stock</span>
+      </div>
+      <div class="grid" id="suggestGrid"></div>
+    </div>
+    <details class="debug">
+      <summary>Show parsed filter (debug)</summary>
+      <pre id="filterOut">—</pre>
+    </details>
+  </div>
+
+  <div class="modal-overlay" id="descModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="brand" id="descBrand"></div>
+          <div class="model" id="descTitle"></div>
+        </div>
+        <button class="modal-close" id="descClose" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="descBody"></div>
+      <div class="modal-foot"><a id="descLink" href="#" target="_blank" rel="noopener">View listing →</a></div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("searchForm");
+    const input = document.getElementById("q");
+    const goBtn = document.getElementById("go");
+    const statusEl = document.getElementById("status");
+    const grid = document.getElementById("grid");
+    const loadMoreWrap = document.getElementById("loadMoreWrap");
+    const loadMoreBtn = document.getElementById("loadMore");
+    const suggestWrap = document.getElementById("suggestWrap");
+    const suggestGrid = document.getElementById("suggestGrid");
+    const filterOut = document.getElementById("filterOut");
+
+    const descModal = document.getElementById("descModal");
+    const descBrand = document.getElementById("descBrand");
+    const descTitle = document.getElementById("descTitle");
+    const descBody = document.getElementById("descBody");
+    const descLink = document.getElementById("descLink");
+    const descClose = document.getElementById("descClose");
+
+    // The last filter dict that produced the current results. Caching it lets the
+    // standalone sort control re-run via the FREE /api/filter endpoint (no LLM call)
+    // for chat, suggestion, AND panel results uniformly.
+    let LAST_FILTER = null;
+
+    // The cached LLM search we are currently REFINING within (its filter + the raw
+    // question), or null when browsing the whole dataset. Set only by an LLM /api/chat
+    // query; the filter panel merges on top of LLM_CONTEXT.filter when it is set, and
+    // Reset clears it back to whole-dataset browsing.
+    let LLM_CONTEXT = null;
+
+    document.getElementById("examples").addEventListener("click", (e) => {
+      if (e.target.tagName !== "BUTTON") return;
+      // The reset chip is a LOCAL action, not a prompt: run resetToAll() directly
+      // (no LLM call), even though it sits among the example prompts.
+      if (e.target.id === "resetChip") {
+        resetToAll();
+        return;
+      }
+      input.value = e.target.textContent;
+      form.requestSubmit();
+    });
+
+    function fmtPrice(p) {
+      if (p === null || p === undefined) return "Price on request";
+      return "$" + Number(p).toLocaleString("en-US", { maximumFractionDigits: 0 });
+    }
+
+    function fmtDate(d) {
+      if (!d) return "";
+      const dt = new Date(d);
+      if (isNaN(dt)) return "";
+      return dt.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+    }
+
+    function openDesc(item) {
+      descBrand.textContent = item.brand ?? "";
+      const year = item.year ? item.year + " " : "";
+      descTitle.textContent = year + (item.model ?? "");
+      descBody.textContent = item.description || "No description available for this listing.";
+      descLink.href = item.url || "#";
+      descModal.classList.add("open");
+    }
+
+    function closeDesc() {
+      descModal.classList.remove("open");
+    }
+
+    descClose.addEventListener("click", closeDesc);
+    descModal.addEventListener("click", (e) => {
+      if (e.target === descModal) closeDesc();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeDesc();
+    });
+
+    function card(item) {
+      const el = document.createElement("div");
+      el.className = "card";
+      const year = item.year ? item.year + " " : "";
+      const img = item.image
+        ? `<div class="imgwrap"><a class="imglink" href="${item.url}" target="_blank" rel="noopener"><img src="${item.image}" alt="" loading="lazy"
+             onerror="this.parentElement.parentElement.innerHTML='<span class=\\'noimg\\'>No image</span>'"></a></div>`
+        : `<div class="imgwrap"><span class="noimg">No image</span></div>`;
+      el.innerHTML = `
+        ${img}
+        <div class="body">
+          <span class="brand" title="Show all ${item.brand ?? ""}">${item.brand ?? ""}</span>
+          <a class="model" href="${item.url}" target="_blank" rel="noopener">${year}${item.model ?? ""}</a>
+          <span class="meta">${item.category ?? ""}</span>
+          <span class="price">${fmtPrice(item.price)}</span>
+          <button type="button" class="desc-btn">Read description</button>
+        </div>
+        <div class="foot">
+          <span class="store">${item.store ?? ""}${item.date_added ? ` · Listed ${fmtDate(item.date_added)}` : ""}</span>
+          <a class="view" href="${item.url}" target="_blank" rel="noopener">View →</a>
+        </div>`;
+      el.querySelector(".desc-btn").addEventListener("click", () => openDesc(item));
+      if (item.brand) {
+        el.querySelector(".brand").addEventListener("click", () => filterByBrand(item.brand));
+      }
+      return el;
+    }
+
+    // Server-side pagination state: how many cards are already in the DOM. That
+    // count doubles as the OFFSET to request next, so "Load more" re-POSTs the
+    // cached filter (LAST_FILTER) at that offset instead of holding the whole set.
+    let renderedCount = 0;
+    let loadingMore = false;
+
+    // "Load more": fetch the NEXT page of results from the server (the whole match
+    // set is no longer sent up front). Reuses the FREE /api/filter path with the
+    // cached filter + current offset; appends the returned cards. Suggestions/facets
+    // ride only the first page, so paging never re-sends or duplicates them.
+    async function loadMore() {
+      if (!LAST_FILTER || loadingMore) return;
+      loadingMore = true;
+      loadMoreBtn.disabled = true;
+      try {
+        const res = await fetch("/api/filter", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ filter: LAST_FILTER, offset: renderedCount }),
+        });
+        if (!res.ok) throw new Error("Server error " + res.status);
+        const data = await res.json();
+        for (const item of data.results || []) grid.appendChild(card(item));
+        renderedCount += (data.results || []).length;
+        loadMoreWrap.style.display = data.has_more ? "flex" : "none";
+      } catch (err) {
+        statusEl.textContent = "Something went wrong: " + err.message;
+      } finally {
+        loadingMore = false;
+        loadMoreBtn.disabled = false;
+      }
+    }
+
+    loadMoreBtn.addEventListener("click", loadMore);
+
+    // Shared renderer for BOTH the chat response and the filter response (same
+    // {filter, count, results, suggestions} shape from either endpoint).
+    // syncSort=true means this is a fresh query, so align the sort control with
+    // whatever sort the query resolved to; on a re-sort we leave the control alone.
+    function renderResponse(data, noResultMsg, syncSort = true) {
+      grid.innerHTML = "";
+      loadMoreWrap.style.display = "none";
+      suggestGrid.innerHTML = "";
+      suggestWrap.style.display = "none";
+      filterOut.textContent = JSON.stringify(data.filter, null, 2);
+      if (data.error) {
+        statusEl.textContent = data.error;
+        sortControl.style.display = "none";
+        LAST_FILTER = null;
+        return;
+      }
+      // Cache the exact filter that produced these results so sort can re-run it free.
+      LAST_FILTER = data.filter || {};
+      // No unsorted "Default" option any more: the dropdown falls back to "recent",
+      // matching the backend's default sort.
+      if (syncSort) fSort.value = LAST_FILTER.sort || "recent";
+      const suggestions = data.suggestions || [];
+      if (data.count === 0) {
+        statusEl.textContent = suggestions.length
+          ? "No exact matches — here are some similar instruments."
+          : noResultMsg;
+      } else {
+        statusEl.textContent = `${data.count} result${data.count === 1 ? "" : "s"}.`;
+      }
+      for (const item of suggestions) suggestGrid.appendChild(card(item));
+      suggestWrap.style.display = suggestions.length ? "block" : "none";
+      // Server-side pagination: the response carries only the FIRST page of results
+      // plus has_more. Render this page; "Load more" (loadMore) fetches the next
+      // offset from the server, so the ~2700-row full set is never shipped at once.
+      renderedCount = 0;
+      for (const item of data.results || []) grid.appendChild(card(item));
+      renderedCount += (data.results || []).length;
+      loadMoreWrap.style.display = data.has_more ? "flex" : "none";
+      // Dependent dropdowns: narrow the panel options to only what the current
+      // matched set contains (facets computed server-side over the full match set).
+      populateFacets(data.facets);
+      // Show the sort control whenever there is anything on screen to reorder.
+      sortControl.style.display =
+        (data.results.length || suggestions.length) ? "flex" : "none";
+    }
+
+    // Re-sort the current results by re-running the cached filter through the FREE
+    // /api/filter endpoint (no LLM). Applies identically to chat, suggestion and
+    // panel results, and re-sorts the full match set server-side (not just the page).
+    async function reSortCurrent() {
+      if (!LAST_FILTER) return;
+      const filter = { ...LAST_FILTER };
+      if (fSort.value) filter.sort = fSort.value;
+      else delete filter.sort;
+      statusEl.textContent = "Sorting…";
+      try {
+        const res = await fetch("/api/filter", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ filter }),
+        });
+        if (!res.ok) throw new Error("Server error " + res.status);
+        renderResponse(await res.json(), "No listings match.", false);
+      } catch (err) {
+        statusEl.textContent = "Something went wrong: " + err.message;
+      }
+    }
+
+    async function search(question) {
+      grid.innerHTML = "";
+      suggestGrid.innerHTML = "";
+      suggestWrap.style.display = "none";
+      filterOut.textContent = "—";
+      statusEl.textContent = "Thinking…";
+      goBtn.disabled = true;
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question }),
+        });
+        if (!res.ok) throw new Error("Server error " + res.status);
+        const data = await res.json();
+        // A successful LLM search becomes the context the filter panel refines within.
+        // An error / off-topic response does not (nothing valid to narrow).
+        if (data.error) {
+          setLlmContext(null);
+        } else {
+          setLlmContext({ filter: data.filter || {}, question });
+        }
+        renderResponse(data, "No matching guitars found. Try loosening the search.");
+      } catch (err) {
+        statusEl.textContent = "Something went wrong: " + err.message;
+      } finally {
+        goBtn.disabled = false;
+      }
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = input.value.trim();
+      if (q) search(q);
+    });
+
+    // --- No-LLM filter panel (click/dropdown driven, no token cost) ----------
+    const fModel = document.getElementById("fModel");
+    const fBrand = document.getElementById("fBrand");
+    const fStore = document.getElementById("fStore");
+    const fCategory = document.getElementById("fCategory");
+    const fYearMin = document.getElementById("fYearMin");
+    const fYearMax = document.getElementById("fYearMax");
+    const fPriceMin = document.getElementById("fPriceMin");
+    const fPriceMax = document.getElementById("fPriceMax");
+    const fListed = document.getElementById("fListed");
+    const fSort = document.getElementById("fSort");
+    const sortControl = document.getElementById("sortControl");
+    const filtersContext = document.getElementById("filtersContext");
+    const dlModels = document.getElementById("dlModels");
+    const dlBrands = document.getElementById("dlBrands");
+    const filtersDetails = document.getElementById("filters");
+
+    // Replace a <select>'s options with the "Any" placeholder + given values, while
+    // PRESERVING the user's current choice (kept even if narrowed out of the list, so
+    // dependent-narrowing never silently drops their selection).
+    function setSelectOptions(sel, anyLabel, values) {
+      const current = sel.value;
+      sel.innerHTML = "";
+      const any = document.createElement("option");
+      any.value = "";
+      any.textContent = anyLabel;
+      sel.appendChild(any);
+      const seen = new Set();
+      for (const v of values) {
+        if (seen.has(v)) continue;
+        seen.add(v);
+        const opt = document.createElement("option");
+        opt.value = v;
+        opt.textContent = v;
+        sel.appendChild(opt);
+      }
+      if (current && !seen.has(current)) {
+        const kept = document.createElement("option");
+        kept.value = current;
+        kept.textContent = current;
+        sel.appendChild(kept);
+      }
+      sel.value = current;
+    }
+
+    // datalist options only carry a value (used by <input list=...> suggestions).
+    // Replaced wholesale each time - a datalist is only a suggestion source, so this
+    // never disturbs whatever the user has typed into the bound <input>.
+    function setDatalist(dl, values) {
+      dl.innerHTML = "";
+      for (const v of values) {
+        const opt = document.createElement("option");
+        opt.value = v;
+        dl.appendChild(opt);
+      }
+    }
+
+    let BRAND_SET = new Set();  // lowercase known brands, for exact-vs-substring decision
+
+    // Populate every dropdown/datalist from a facet object. Used for the initial
+    // whole-inventory facets AND for the DEPENDENT (self-narrowing) facets each
+    // /api/filter or /api/chat response carries (computed over its matched set).
+    function populateFacets(f) {
+      if (!f) return;
+      setDatalist(dlModels, f.models || []);
+      setDatalist(dlBrands, f.brands || []);
+      // Year From/To are COUPLED: each select uses its own list from the backend
+      // (years_from = years <= chosen max; years_to = years >= chosen min), so an
+      // invalid range can't be picked. Falls back to the shared list on the initial
+      // /api/facets load, which sends only "years" (From==To when nothing is chosen).
+      const yearsFrom = (f.years_from || f.years || []).map(String);
+      const yearsTo = (f.years_to || f.years || []).map(String);
+      // Range hint lives in the placeholder OPTION label (selects have no placeholder attr).
+      setSelectOptions(fYearMin, f.year_min != null ? "From (" + f.year_min + ")" : "From", yearsFrom);
+      setSelectOptions(fYearMax, f.year_max != null ? "To (" + f.year_max + ")" : "To", yearsTo);
+      setSelectOptions(fStore, "Any store", f.stores || []);
+      setSelectOptions(fCategory, "Any category", f.categories || []);
+      BRAND_SET = new Set((f.brands || []).map((b) => b.toLowerCase()));
+    }
+
+    async function loadFacets() {
+      try {
+        const res = await fetch("/api/facets");
+        if (!res.ok) return;
+        populateFacets(await res.json());
+      } catch (_) { /* panel simply stays empty if facets fail */ }
+    }
+
+    function intOrNull(el) {
+      const v = parseInt(el.value, 10);
+      return Number.isFinite(v) ? v : null;
+    }
+
+    // Build the filter-dict from the panel controls alone.
+    function buildPanelFilter() {
+      const f = {};
+      const model = fModel.value.trim();
+      if (model) f.model_contains = model;             // substring match on model
+      const brand = fBrand.value.trim();
+      if (brand) {
+        // Exact match when it's a known brand (e.g. picked from the list); otherwise
+        // fall back to substring so a partial typed brand still finds something.
+        if (BRAND_SET.has(brand.toLowerCase())) f.brand_exact = brand;
+        else f.brand = brand;
+      }
+      if (fStore.value) f.store = fStore.value;
+      if (fCategory.value) f.category = fCategory.value;
+      const yMin = intOrNull(fYearMin), yMax = intOrNull(fYearMax);
+      if (yMin != null) f.year_min = yMin;
+      if (yMax != null) f.year_max = yMax;
+      const pMin = intOrNull(fPriceMin), pMax = intOrNull(fPriceMax);
+      if (pMin != null) f.price_min = pMin;
+      if (pMax != null) f.price_max = pMax;
+      const listed = intOrNull(fListed);
+      if (listed != null) f.listed_since_days = listed;
+      if (fSort.value) f.sort = fSort.value;
+      return f;
+    }
+
+    // The filter to actually send: when refining a cached LLM search, start from its
+    // filter and let each panel field OVERRIDE it (panel wins per-field); otherwise
+    // the panel filter runs against the whole dataset on its own.
+    function buildEffectiveFilter() {
+      const panel = buildPanelFilter();
+      if (!LLM_CONTEXT) return panel;
+      // brand and brand_exact are two ways to express the same field - if the panel
+      // sets either, drop both from the LLM base so the panel's choice fully wins.
+      const base = { ...LLM_CONTEXT.filter };
+      if (panel.brand || panel.brand_exact) {
+        delete base.brand;
+        delete base.brand_exact;
+      }
+      return { ...base, ...panel };
+    }
+
+    // The context line (inline in the Filters summary) shows WHICH search the panel
+    // is refining within. It appears ONLY while the panel is OPEN and a chat search is
+    // active (LLM_CONTEXT set); blank when the panel is closed or browsing all inventory.
+    function updateRefineBanner() {
+      filtersContext.textContent = (filtersDetails.open && LLM_CONTEXT)
+        ? `currently filtering your search for “${LLM_CONTEXT.question}”`
+        : "";
+    }
+
+    // Re-evaluate the context line whenever the panel is opened or closed.
+    filtersDetails.addEventListener("toggle", updateRefineBanner);
+
+    function setLlmContext(ctx) {
+      LLM_CONTEXT = ctx;
+      updateRefineBanner();
+    }
+
+    async function applyFilters() {
+      grid.innerHTML = "";
+      suggestGrid.innerHTML = "";
+      suggestWrap.style.display = "none";
+      filterOut.textContent = "—";
+      statusEl.textContent = "Filtering…";
+      try {
+        const res = await fetch("/api/filter", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ filter: buildEffectiveFilter() }),
+        });
+        if (!res.ok) throw new Error("Server error " + res.status);
+        renderResponse(await res.json(), "No listings match those filters.");
+      } catch (err) {
+        statusEl.textContent = "Something went wrong: " + err.message;
+      }
+    }
+
+    function clearFilters() {
+      fModel.value = "";
+      fBrand.value = "";
+      fStore.value = "";
+      fCategory.value = "";
+      fYearMin.value = "";
+      fYearMax.value = "";
+      fPriceMin.value = "";
+      fPriceMax.value = "";
+      fListed.value = "";
+    }
+
+    // "Show all inventory": the equivalent of an unfiltered query (empty filter -> the
+    // backend matches everything). Drops any cached LLM search + clears panel/sort, then
+    // runs an empty filter so the full catalog is displayed (not just a pre-search state).
+    function resetToAll() {
+      setLlmContext(null);
+      clearFilters();
+      fSort.value = "recent";
+      input.value = "";
+      // Whole-dataset browsing -> restore full-inventory dropdown options, then show all.
+      loadFacets();
+      applyFilters();
+    }
+
+    // Clicking a brand on a card: set that brand and filter now. This REFINES the
+    // current LLM search if one is active (so it narrows the cached results), else it
+    // filters the whole dataset.
+    function filterByBrand(brand) {
+      clearFilters();
+      fBrand.value = brand;
+      filtersDetails.open = true;
+      applyFilters();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("fClear").addEventListener("click", () => {
+      clearFilters();
+      applyFilters();
+    });
+    fSort.addEventListener("change", reSortCurrent);
+
+    // Live filtering: apply automatically on every control change (no Apply button).
+    // Dropdowns/date fire immediately on change; free-text inputs are debounced so
+    // we don't fire a request on every keystroke. /api/filter is free + fast.
+    function debounce(fn, ms) {
+      let t = null;
+      return () => {
+        clearTimeout(t);
+        t = setTimeout(fn, ms);
+      };
+    }
+    const applyDebounced = debounce(applyFilters, 350);
+    for (const el of [fStore, fCategory, fListed, fYearMin, fYearMax]) {
+      el.addEventListener("change", applyFilters);
+    }
+    for (const el of [fModel, fBrand, fPriceMin, fPriceMax]) {
+      el.addEventListener("input", applyDebounced);
+    }
+
+    loadFacets();
+  </script>
+</body>
+</html>

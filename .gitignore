@@ -1,0 +1,34 @@
+# Python virtual environment (machine-specific, large, regenerable)
+.venv/
+
+# Python bytecode cache
+__pycache__/
+*.py[cod]
+
+# Scraper output (bronze/silver/gold dumps are regenerated each run)
+data/**/*.json
+
+# Derived, disposable SQLite serving DB (rebuilt from gold each run) + WAL sidecars
+data/**/*.db
+data/**/*.db-wal
+data/**/*.db-shm
+data/**/*.db.tmp
+
+# Per-store transient LLM title-parsing work folders (regenerated/wiped each run)
+data/**/*_titles/
+
+# Manual pre-refactor backup (superseded by git history)
+pre_sql_refactor/
+
+# Pipeline / server logs (regenerated on each run, machine-specific)
+*.log
+scrape_log.txt
+
+# Secrets (API keys etc.) - never commit
+.env
+
+# Editor / OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
