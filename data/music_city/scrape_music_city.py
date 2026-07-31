@@ -20,17 +20,14 @@ import json
 import time
 from pathlib import Path
 
-import requests
+from curl_cffi import requests
 
 PRODUCTS_URL = "https://musiccityvintageguitars.com/products.json"
 PAGE_SIZE = 250  # Shopify max
-REQUEST_DELAY_SECONDS = 1.0  # be polite between pages
+REQUEST_DELAY_SECONDS = 3.0  # be polite between pages
 REQUEST_TIMEOUT_SECONDS = 30
-
-USER_AGENT = (
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36"
-)
+RETRY_BASE_SECONDS = 60
+MAX_RETRIES = 4
 
 # Output: data/music_city/music_city_raw.json (same per-store folder as this script,
 # which is where normalize_music_city.py / the LLM pass read the raw dump from).
@@ -39,18 +36,31 @@ OUTPUT_PATH = Path(__file__).resolve().parent / "music_city_raw.json"
 
 def fetch_page(session, page):
     """Fetch a single page of products. Returns the list of product objects."""
-    response = session.get(
-        PRODUCTS_URL,
-        params={"limit": PAGE_SIZE, "page": page},
-        timeout=REQUEST_TIMEOUT_SECONDS,
-    )
-    response.raise_for_status()
-    return response.json().get("products", [])
+    for attempt in range(1, MAX_RETRIES + 1):
+        response = session.get(
+            PRODUCTS_URL,
+            params={"limit": PAGE_SIZE, "page": page},
+            timeout=REQUEST_TIMEOUT_SECONDS,
+        )
+        if response.status_code == 429:
+            if attempt == MAX_RETRIES:
+                response.raise_for_status()
+            wait = RETRY_BASE_SECONDS * attempt
+            print(
+                f"429 on page {page} (attempt {attempt}/{MAX_RETRIES}). "
+                f"Retrying in {wait}s..."
+            )
+            time.sleep(wait)
+            continue
+        response.raise_for_status()
+        return response.json().get("products", [])
 
 
 def scrape():
-    session = requests.Session()
-    session.headers.update({"User-Agent": USER_AGENT, "Accept": "application/json"})
+    session = requests.Session(impersonate="chrome")
+    session.headers.update({
+        "Accept": "application/json",
+    })
 
     products_by_id = {}  # in-memory upsert keyed on product id -> dedup
     page = 1
@@ -95,3 +105,4 @@ def scrape():
 
 if __name__ == "__main__":
     scrape()
+

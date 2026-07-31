@@ -4,3 +4,4 @@ google-genai
 python-dotenv
 fastapi
 uvicorn
+curl_cffi
