@@ -81,6 +81,11 @@ def main():
                 run(step)
         except subprocess.CalledProcessError as exc:
             log.error("store %s FAILED at %s (exit %s)", store, exc.cmd, exc.returncode)
+            log.warning(
+                "STALE DATA WARNING: store %s will serve its PREVIOUS silver (if any) "
+                "in tonight's combined output. Other stores are unaffected.",
+                store,
+            )
             failed_stores.append(store)
 
     log.info("=== combine + rebuild DB ===")

@@ -20,12 +20,13 @@ import os
 import re
 import sys
 
-RAW_PATH = os.path.join("data", "music_city", "music_city_raw.json")
-OUT_PATH = os.path.join("data", "music_city", "music_city_normalized.json")
-LLM_TODO_PATH = os.path.join("data", "music_city", "music_city_send_to_llm_list.json")
+HERE = os.path.dirname(os.path.abspath(__file__))
+RAW_PATH = os.path.join(HERE, "music_city_raw.json")
+OUT_PATH = os.path.join(HERE, "music_city_normalized.json")
+LLM_TODO_PATH = os.path.join(HERE, "music_city_send_to_llm_list.json")
 
 # Shared helpers live one level up in data/ (single source of truth).
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(HERE))
 from html_text import html_to_text  # noqa: E402
 from pipeline_common import epoch_to_chicago_iso, iso_to_epoch, to_number  # noqa: E402
 

@@ -117,10 +117,14 @@ def main():
 
     for src in SOURCE_FILES:
         if not src.exists():
-            raise FileNotFoundError(
-                f"Expected silver input missing: {src}. Run that store's "
-                "normalizer (and LLM pass, if applicable) first."
-            )
+            # Missing silver is tolerated so that a single store's failure (e.g.
+            # tonight's scrape hit a 429 and its normalizer was skipped) does not
+            # take the whole pipeline down. On subsequent runs the store's prior
+            # silver would carry forward; on the very first run for a new store
+            # there is simply nothing yet, and we just skip it.
+            print(f"WARNING: silver input missing, skipping: {src}")
+            per_source_counts[src.name] = 0
+            continue
         with open(src, encoding="utf-8") as f:
             records = json.load(f)
         if not isinstance(records, list):
