@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="No more tabs, no more filters. Use AI to search Nashville's boutique guitar inventory for free, no account needed. Find it and play it today." />
+  <link rel="canonical" href="https://www.nashvilleguitarfinder.com/" />
   <title>Nashville Guitar Finder</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <style>
@@ -233,20 +235,20 @@
 <body>
   <header>
     <h1>Nashville Guitar Finder</h1>
-    <p>Ask in plain English. Results come only from real dealer inventory.</p>
+    <p>Listings updated daily from Carter Vintage Guitars, Gruin Guitars, Music City Vintage Guitars, and more.</p>
   </header>
   <div class="wrap">
     <form class="search" id="searchForm">
       <input id="q" type="text" autocomplete="off"
-             placeholder="e.g. show me Gibson ES-335s under $10,000" />
-      <button id="go" type="submit">Search</button>
+             placeholder="e.g. show me pre-war gibsons" />
+      <button id="go" type="submit">AI Search</button>
     </form>
     <div class="examples" id="examples">
       <button type="button" id="resetChip">Show all inventory</button>
-      <button type="button">Gibson ES-335 under $10k</button>
-      <button type="button">most recent Stratocaster listings</button>
-      <button type="button">acoustic guitars from the 1960s</button>
-      <button type="button">cheapest Martin acoustics</button>
+      <button type="button">lawsuit brand les pauls</button>
+      <button type="button">most recent pre-cbs teles</button>
+      <button type="button">off brand hollow bodies</button>
+      <button type="button">like an es-125 but not an es-125</button>
     </div>
     <details class="filters" id="filters">
       <summary>Filters <span class="sub" id="filtersContext"></span></summary>
@@ -814,7 +816,9 @@
       el.addEventListener("input", applyDebounced);
     }
 
-    loadFacets();
+    // Show all inventory on page load - identical effect to clicking the
+    // "Show all inventory" chip (empty filter + full-catalog facets).
+    resetToAll();
   </script>
 </body>
 </html>

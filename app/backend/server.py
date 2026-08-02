@@ -35,6 +35,8 @@ logger = logging.getLogger("guitar_finder")
 HERE = os.path.dirname(os.path.abspath(__file__))
 FRONTEND_DIR = os.path.abspath(os.path.join(HERE, "..", "frontend"))
 INDEX_HTML = os.path.join(FRONTEND_DIR, "index.html")
+ROBOTS_TXT = os.path.join(FRONTEND_DIR, "robots.txt")
+SITEMAP_XML = os.path.join(FRONTEND_DIR, "sitemap.xml")
 
 # Reject absurdly long input BEFORE spending an LLM call on it.
 MAX_QUESTION_LENGTH = 500
@@ -112,6 +114,16 @@ def _paginate(filt, offset, page_size):
 @app.get("/")
 def index():
     return FileResponse(INDEX_HTML)
+
+
+@app.get("/robots.txt")
+def robots():
+    return FileResponse(ROBOTS_TXT, media_type="text/plain")
+
+
+@app.get("/sitemap.xml")
+def sitemap():
+    return FileResponse(SITEMAP_XML, media_type="application/xml")
 
 
 @app.get("/api/health")
