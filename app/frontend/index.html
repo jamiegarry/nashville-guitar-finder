@@ -5,6 +5,44 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="No more tabs, no more filters. Use AI to search Nashville's boutique guitar inventory for free, no account needed. Find it and play it today." />
   <link rel="canonical" href="https://www.nashvilleguitarfinder.com/" />
+  <meta name="theme-color" content="#0f1115" />
+
+  <!-- Open Graph (iMessage, Facebook, Slack, LinkedIn, Discord) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.nashvilleguitarfinder.com/" />
+  <meta property="og:title" content="Nashville Guitar Finder" />
+  <meta property="og:description" content="Use AI to search Nashville's boutique guitar inventory. Free, no account needed." />
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Nashville Guitar Finder" />
+  <meta name="twitter:description" content="Use AI to search Nashville's boutique guitar inventory. Free, no account needed." />
+
+  <!-- Structured data: identifies the site + declares a search endpoint so
+       Google can surface a sitelinks search box directly in results. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Nashville Guitar Finder",
+    "url": "https://www.nashvilleguitarfinder.com/",
+    "description": "AI-powered search over Nashville's boutique guitar inventory.",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://www.nashvilleguitarfinder.com/?q={search_term_string}",
+      "query-input": "required name=search_term_string"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Nashville Guitar Finder",
+    "url": "https://www.nashvilleguitarfinder.com/"
+  }
+  </script>
+
   <title>Nashville Guitar Finder</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <style>
@@ -235,7 +273,7 @@
 <body>
   <header>
     <h1>Nashville Guitar Finder</h1>
-    <p>Listings updated daily from Carter Vintage Guitars, Gruin Guitars, Music City Vintage Guitars, and more.</p>
+    <p>Listings updated daily from Carter Vintage Guitars, Gruhn Guitars, Music City Vintage Guitars, and more.</p>
   </header>
   <div class="wrap">
     <form class="search" id="searchForm">
@@ -818,7 +856,16 @@
 
     // Show all inventory on page load - identical effect to clicking the
     // "Show all inventory" chip (empty filter + full-catalog facets).
-    resetToAll();
+    // If the URL carries ?q=<term> (e.g. from Google's sitelinks search box, or a
+    // shared link), run that as the search instead of showing all inventory. This
+    // is what makes the SearchAction JSON-LD in the <head> a truthful claim.
+    const urlQ = new URLSearchParams(window.location.search).get("q");
+    if (urlQ && urlQ.trim()) {
+      input.value = urlQ.trim();
+      search(urlQ.trim());
+    } else {
+      resetToAll();
+    }
   </script>
 </body>
 </html>
