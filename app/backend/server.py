@@ -8,8 +8,7 @@ Endpoints:
 Design: the LLM (query.build_filter) turns the question into a strict JSON filter;
 db_query.apply_filter runs that filter DETERMINISTICALLY over the SQLite serving DB
 (data/inventory.db, built from gold by data/build_inventory_db.py). No guitar is ever
-invented by the model. The SQLite path was proven row-for-row identical to the old
-in-memory Python path by data/parity_check.py before the swap.
+invented by the model.
 
 The DB connection opens ONCE at startup (read-only). The DB is a full-rewrite,
 derived serving layer - rebuilt by the pipeline (combine step); restart the server
