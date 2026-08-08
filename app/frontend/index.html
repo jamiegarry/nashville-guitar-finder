@@ -263,11 +263,6 @@
     }
     .modal .modal-foot a { color: var(--accent-2); text-decoration: none; font-weight: 600; }
     .modal .modal-foot a:hover { text-decoration: underline; }
-    details.debug { margin-top: 18px; color: var(--muted); }
-    details.debug pre {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 8px; padding: 12px; overflow: auto; font-size: 0.8rem;
-    }
   </style>
 </head>
 <body>
@@ -361,10 +356,6 @@
       </div>
       <div class="grid" id="suggestGrid"></div>
     </div>
-    <details class="debug">
-      <summary>Show parsed filter (debug)</summary>
-      <pre id="filterOut">—</pre>
-    </details>
   </div>
 
   <div class="modal-overlay" id="descModal">
@@ -391,7 +382,6 @@
     const loadMoreBtn = document.getElementById("loadMore");
     const suggestWrap = document.getElementById("suggestWrap");
     const suggestGrid = document.getElementById("suggestGrid");
-    const filterOut = document.getElementById("filterOut");
 
     const descModal = document.getElementById("descModal");
     const descBrand = document.getElementById("descBrand");
@@ -528,7 +518,9 @@
       loadMoreWrap.style.display = "none";
       suggestGrid.innerHTML = "";
       suggestWrap.style.display = "none";
-      filterOut.textContent = JSON.stringify(data.filter, null, 2);
+      console.groupCollapsed("llm out");
+      console.log(JSON.stringify(data.filter, null, 2));
+      console.groupEnd();
       if (data.error) {
         statusEl.textContent = data.error;
         sortControl.style.display = "none";
@@ -591,7 +583,6 @@
       grid.innerHTML = "";
       suggestGrid.innerHTML = "";
       suggestWrap.style.display = "none";
-      filterOut.textContent = "—";
       statusEl.textContent = "Thinking…";
       goBtn.disabled = true;
       try {
@@ -779,7 +770,6 @@
       grid.innerHTML = "";
       suggestGrid.innerHTML = "";
       suggestWrap.style.display = "none";
-      filterOut.textContent = "—";
       statusEl.textContent = "Filtering…";
       try {
         const res = await fetch("/api/filter", {

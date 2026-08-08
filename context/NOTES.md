@@ -286,6 +286,8 @@ no clause.
 - Single file `app/frontend/index.html` (no build step) + `favicon.svg`, `robots.txt`,
   `sitemap.xml`, served by routes in `server.py`.
 - Full inventory loads on page load (same path as the "Show all inventory" chip), not an empty state.
+- The parsed LLM filter driving each query is logged to the browser console as a collapsed
+  `llm out` group.
 - `<head>` SEO: canonical, theme-color, description, Open Graph, Twitter `summary` card, and
   two JSON-LD blocks (WebSite+SearchAction, Organization).
 - COUPLING: the SearchAction JSON-LD declares `/?q={search_term_string}`; the bottom of the
@@ -321,7 +323,7 @@ no clause.
   regardless of server facets. Browser behavior, not fixable server-side.
 - When a natural-language query returns nothing, the fix is usually to ADD A FILTER KNOB the
   LLM can populate, NOT "make the LLM try harder". The app is words -> filter -> SQL; a query
-  only succeeds if the concept maps to a knob. Debug via the parsed-filter panel.
+  only succeeds if the concept maps to a knob. Debug via the parsed filter in the console.
 - Do NOT add a local keyword/topic pre-filter before the LLM call. That IS the deterministic
   parsing the project exists to escape; it would block "something bluesy under 3k" etc.
   Topic judgment is semantic = LLM's job. Local gate stays MECHANICAL only (empty/too-long).
