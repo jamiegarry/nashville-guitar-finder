@@ -263,6 +263,29 @@
     }
     .modal .modal-foot a { color: var(--accent-2); text-decoration: none; font-weight: 600; }
     .modal .modal-foot a:hover { text-decoration: underline; }
+    /* Site footer: keeps About/contact one click away from the search page, and
+       makes a point of inviting shop owners to reach out to get listed. */
+    footer.site {
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 26px 20px;
+    }
+    footer.site .shop-cta { color: var(--text); }
+    footer.site .shop-cta a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    footer.site .shop-cta a:hover { text-decoration: underline; }
+    footer.site .fine {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    footer.site .fine a { color: var(--muted); text-decoration: none; }
+    footer.site .fine a:hover { color: var(--text); }
   </style>
 </head>
 <body>
@@ -371,6 +394,15 @@
       <div class="modal-foot"><a id="descLink" href="#" target="_blank" rel="noopener">View listing →</a></div>
     </div>
   </div>
+
+  <footer class="site">
+    <div class="shop-cta">
+      Run a Nashville guitar shop? <a href="/about">Get your inventory listed &rarr;</a>
+    </div>
+    <div class="fine">
+      <a href="/about">About &amp; contact</a> · Nashville Guitar Finder
+    </div>
+  </footer>
 
   <script>
     const form = document.getElementById("searchForm");

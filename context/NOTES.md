@@ -285,6 +285,8 @@ no clause.
 
 - Single file `app/frontend/index.html` (no build step) + `favicon.svg`, `robots.txt`,
   `sitemap.xml`, served by routes in `server.py`.
+- `about.html` = About + contact page, served at `GET /about` (route in `server.py`); linked from
+  the homepage footer + in `sitemap.xml`. Contact email assembled in JS to keep it out of raw HTML.
 - Full inventory loads on page load (same path as the "Show all inventory" chip), not an empty state.
 - The parsed LLM filter driving each query is logged to the browser console as a collapsed
   `llm out` group.
@@ -293,7 +295,7 @@ no clause.
 - COUPLING: the SearchAction JSON-LD declares `/?q={search_term_string}`; the bottom of the
   page reads `?q=` and runs it as a search. Removing the handler makes the structured data
   a false claim. Change together.
-- robots.txt allows all + points at sitemap.xml. Sitemap has one URL (`/`) — listing URLs
+- robots.txt allows all + points at sitemap.xml. Sitemap has `/` + `/about` — listing URLs
   belong to the dealers.
 
 ***

@@ -2,6 +2,7 @@ r"""Local chat API + static frontend for the guitar inventory prototype.
 
 Endpoints:
   GET  /            -> serves app/frontend/index.html (the chat UI)
+  GET  /about       -> serves app/frontend/about.html (about + contact page)
   POST /api/chat    -> {"question": "..."} -> {"filter": {...}, "count": N, "results": [...]}
   GET  /api/health  -> basic liveness + how many listings are loaded
 
@@ -15,9 +16,8 @@ derived serving layer - rebuilt by the pipeline (combine step); restart the serv
 after re-running the pipeline to pick up fresh data.
 
 Run locally (from the project root, with the venv):
-    .\.venv\Scripts\python.exe -u -m uvicorn app.backend.server:app --port 8001
-Then open http://127.0.0.1:8001  (add --reload for auto-restart while editing;
-port 8000 can hit WinError 10013 on Windows, so 8001 is the default).
+    python -m uvicorn app.backend.server:app --port 8000
+Then open http://127.0.0.1:8000  (add --reload for auto-restart while editing).
 """
 import logging
 import os
@@ -34,6 +34,7 @@ logger = logging.getLogger("guitar_finder")
 HERE = os.path.dirname(os.path.abspath(__file__))
 FRONTEND_DIR = os.path.abspath(os.path.join(HERE, "..", "frontend"))
 INDEX_HTML = os.path.join(FRONTEND_DIR, "index.html")
+ABOUT_HTML = os.path.join(FRONTEND_DIR, "about.html")
 ROBOTS_TXT = os.path.join(FRONTEND_DIR, "robots.txt")
 SITEMAP_XML = os.path.join(FRONTEND_DIR, "sitemap.xml")
 
@@ -113,6 +114,11 @@ def _paginate(filt, offset, page_size):
 @app.get("/")
 def index():
     return FileResponse(INDEX_HTML)
+
+
+@app.get("/about")
+def about():
+    return FileResponse(ABOUT_HTML)
 
 
 @app.get("/robots.txt")

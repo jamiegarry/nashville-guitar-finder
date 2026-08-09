@@ -169,14 +169,11 @@ Shop URL: https://cartervintage.com/shop
 - Rebuild DB only:   `.\.venv\Scripts\python.exe -u data\build_inventory_db.py`
   (standalone rebuild from an existing combined_normalized.json; the combine step
   normally does this for you).
-- Chat app:          `.\.venv\Scripts\python.exe -u -m uvicorn app.backend.server:app --port 8001`
-  then open http://127.0.0.1:8001  (add --reload for auto-restart while editing).
+- Chat app:          `.\.venv\Scripts\python.exe -u -m uvicorn app.backend.server:app --port 8000`
+  then open http://127.0.0.1:8000  (add --reload for auto-restart while editing).
 - The `-u` (unbuffered) flag is REQUIRED in the Trae sandbox. Without it, the sandbox swallows
   Python's buffered stdout: the run appears to exit 0 but produces no output and no file. `-u`
   makes output flush live and the run completes.
-- Windows/server gotchas: port 8000 has hit WinError 10013 (blocked/held) -> use 8001. `--reload`
-  has crashed on Windows during backend edits (exit 0xC0000142, reloader instability, not a code
-  bug); running WITHOUT --reload means a backend change needs a MANUAL restart to take effect.
 - The chat app opens the SQLite DB (read-only) ONCE at startup, so RESTART the server after
   re-running scrape/normalize/combine to pick up fresh data (matches the "full rewrite each run"
   model - combine rebuilds the DB, the server must reopen it).
