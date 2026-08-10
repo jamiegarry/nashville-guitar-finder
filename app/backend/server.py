@@ -37,6 +37,8 @@ INDEX_HTML = os.path.join(FRONTEND_DIR, "index.html")
 ABOUT_HTML = os.path.join(FRONTEND_DIR, "about.html")
 ROBOTS_TXT = os.path.join(FRONTEND_DIR, "robots.txt")
 SITEMAP_XML = os.path.join(FRONTEND_DIR, "sitemap.xml")
+FAVICON_SVG = os.path.join(FRONTEND_DIR, "favicon.svg")
+OG_IMAGE_PNG = os.path.join(FRONTEND_DIR, "og-image.png")
 
 # Reject absurdly long input BEFORE spending an LLM call on it.
 MAX_QUESTION_LENGTH = 500
@@ -129,6 +131,18 @@ def robots():
 @app.get("/sitemap.xml")
 def sitemap():
     return FileResponse(SITEMAP_XML, media_type="application/xml")
+
+
+@app.get("/favicon.svg")
+def favicon():
+    return FileResponse(FAVICON_SVG, media_type="image/svg+xml")
+
+
+@app.get("/og-image.png")
+def og_image():
+    """Social share card (og:image / twitter:image). Rendered from og-image.svg -
+    see the comment at the top of that file for the re-render command."""
+    return FileResponse(OG_IMAGE_PNG, media_type="image/png")
 
 
 @app.get("/api/health")

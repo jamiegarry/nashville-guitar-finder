@@ -287,11 +287,13 @@ no clause.
   `sitemap.xml`, served by routes in `server.py`.
 - `about.html` = About + contact page, served at `GET /about` (route in `server.py`); linked from
   the homepage footer + in `sitemap.xml`. Contact email assembled in JS to keep it out of raw HTML.
+- `favicon.svg` (Twemoji guitar) and `og-image.png` (1200x630 share card, source `og-image.svg`)
+  served at `GET /favicon.svg` and `GET /og-image.png`. `og:image`/`twitter:image` are absolute URLs.
 - Full inventory loads on page load (same path as the "Show all inventory" chip), not an empty state.
 - The parsed LLM filter driving each query is logged to the browser console as a collapsed
   `llm out` group.
-- `<head>` SEO: canonical, theme-color, description, Open Graph, Twitter `summary` card, and
-  two JSON-LD blocks (WebSite+SearchAction, Organization).
+- `<head>` SEO: canonical, theme-color, description, Open Graph (incl. `og:image`), Twitter
+  `summary_large_image` card, and two JSON-LD blocks (WebSite+SearchAction, Organization).
 - COUPLING: the SearchAction JSON-LD declares `/?q={search_term_string}`; the bottom of the
   page reads `?q=` and runs it as a search. Removing the handler makes the structured data
   a false claim. Change together.
