@@ -38,7 +38,7 @@ LLM_TODO_PATH = os.path.join(HERE, "rumble_seat_send_to_llm_list.json")
 # Shared helpers live one level up in data/ (single source of truth).
 sys.path.insert(0, os.path.dirname(HERE))
 from html_text import html_to_text  # noqa: E402
-from pipeline_common import to_number  # noqa: E402
+from pipeline_common import to_id, to_number  # noqa: E402
 
 STORE = "Rumble Seat Music"
 URL_TEMPLATE = "https://www.rumbleseatmusic.com/product-page/{slug}"
@@ -145,6 +145,7 @@ def normalize(product, brand, model, year, category):
         "image": first_image(product),
         "url": URL_TEMPLATE.format(slug=slug) if slug else None,
         "description": html_to_text(product.get("description")),
+        "product_id": to_id(product.get("id")),
     }
 
 

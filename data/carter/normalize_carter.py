@@ -24,6 +24,7 @@ Output schema:
 - image            : URL string or null
 - url              : live Carter listing URL
 - description       : plain-text listing description or null (HTML stripped)
+- product_id       : Carter item id as a string (per-dealer; unique with `store`)
 
 PROTOTYPE SCOPE: only "Electric Guitars" and "Acoustic Guitars" categories are emitted
 (Carter's OWN plural vocab; cross-dealer vocab reconciliation is deferred to the combine/gold step).
@@ -43,7 +44,7 @@ OUT_PATH = HERE / "carter_normalized.json"
 # Shared helpers live one level up in data/ (single source of truth).
 sys.path.insert(0, str(HERE.parent))
 from html_text import html_to_text  # noqa: E402
-from pipeline_common import epoch_to_chicago_iso, get, iso_to_epoch, to_number  # noqa: E402
+from pipeline_common import epoch_to_chicago_iso, get, iso_to_epoch, to_id, to_number  # noqa: E402
 
 STORE = "Carter Vintage"
 URL_TEMPLATE = "https://cartervintage.com/shop/{slug}/{item_id}"
@@ -100,6 +101,7 @@ def normalize(node):
         "image": first_image_url(node),
         "url": URL_TEMPLATE.format(slug=slug, item_id=item_id) if slug and item_id else None,
         "description": html_to_text(node.get("description")),
+        "product_id": to_id(item_id),
     }
 
 

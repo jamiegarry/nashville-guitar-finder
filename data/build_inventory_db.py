@@ -5,10 +5,10 @@ truth (see context/NOTES.md "SWITCH TO SQLITE"). This just materializes gold int
 an in-process SQLite file the query layer can serve from. It is DROPPED + RECREATED
 every run, which maps cleanly onto the project's "full rewrite each run" ethos.
 
-Reads : data/combined_normalized.json   (gold; the 11-field schema)
+Reads : data/combined_normalized.json   (gold; the 12-field schema)
 Writes: data/inventory.db                (built to a .tmp then atomically replaced)
 
-Each row stores the 11 schema columns verbatim (for display) PLUS derived helper
+Each row stores the 12 schema columns verbatim (for display) PLUS derived helper
 columns computed HERE so the SQL query layer reproduces the current Python matcher
 EXACTLY:
   - seq       : the row's original position in gold. Used as the ORDER BY tie-break
@@ -36,6 +36,7 @@ DB_PATH = HERE / "inventory.db"
 SCHEMA_KEYS = [
     "brand", "model", "year", "price", "store", "category",
     "date_added_epoch", "date_added", "image", "url", "description",
+    "product_id",
 ]
 
 # A column declared with NO type name has BLOB affinity, so SQLite stores the value
@@ -55,6 +56,7 @@ CREATE TABLE listings (
     image            TEXT,
     url              TEXT,
     description      TEXT,
+    product_id       TEXT,
     price_num        REAL,
     lc_brand         TEXT,
     lc_model         TEXT,
@@ -73,6 +75,7 @@ INDEX_SQL = [
     "CREATE INDEX idx_year ON listings(year)",
     "CREATE INDEX idx_price_num ON listings(price_num)",
     "CREATE INDEX idx_epoch ON listings(date_added_epoch)",
+    "CREATE INDEX idx_product_id ON listings(product_id)",
 ]
 
 _INSERT_COLS = [
@@ -106,6 +109,7 @@ def _row_values(seq, rec):
         rec.get("brand"), rec.get("model"), rec.get("year"), rec.get("price"),
         rec.get("store"), rec.get("category"), rec.get("date_added_epoch"),
         rec.get("date_added"), rec.get("image"), rec.get("url"), rec.get("description"),
+        rec.get("product_id"),
         _to_number(rec.get("price")), lc_brand, lc_model, lc_store, lc_bm, lc_spec,
     )
 

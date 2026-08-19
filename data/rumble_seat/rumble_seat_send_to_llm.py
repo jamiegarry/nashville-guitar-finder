@@ -15,7 +15,7 @@ prototype scope, exactly like the deterministic pass's exclude list.
 Reads:  data/rumble_seat/rumble_seat_send_to_llm_list.json  (id + name, from pass 1)
         data/rumble_seat/rumble_seat_raw.json                (for price/image/url)
         data/rumble_seat/rumble_seat_llm_cache.json          (name -> parsed, prior runs)
-Writes: data/rumble_seat/rumble_seat_llm_normalized.json     (full records, 10-field schema)
+Writes: data/rumble_seat/rumble_seat_llm_normalized.json     (full records, gold schema)
         data/rumble_seat/rumble_seat_llm_cache.json          (pruned to current names)
 
 The deterministic and LLM outputs are kept in SEPARATE files on purpose so neither pass
@@ -54,7 +54,7 @@ from llm_common import (  # noqa: E402
     make_client,
     parse_response,
 )
-from pipeline_common import atomic_write_json  # noqa: E402
+from pipeline_common import atomic_write_json, to_id  # noqa: E402
 
 # --- Chunking ----------------------------------------------------------------
 CHUNK_SIZE = 40
@@ -91,7 +91,7 @@ SYSTEM_PROMPT = (
 
 
 def build_record(product, brand, model, year, category):
-    """Full 10-field normalized record, using LLM fields + shared helpers."""
+    """Full normalized record, using LLM fields + shared helpers."""
     slug = product.get("urlPart")
     return {
         "brand": brand,
@@ -105,6 +105,7 @@ def build_record(product, brand, model, year, category):
         "image": rs.first_image(product),
         "url": rs.URL_TEMPLATE.format(slug=slug) if slug else None,
         "description": rs.html_to_text(product.get("description")),
+        "product_id": to_id(product.get("id")),
     }
 
 

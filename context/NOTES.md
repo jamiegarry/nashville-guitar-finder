@@ -153,11 +153,12 @@ unification, year int-or-null coercion) happens ONCE at Gold.
 
 ## Normalized schema (Gold)
 
-Each listing has exactly these 11 keys:
+Each listing has exactly these 12 keys:
 
 - brand, model, year (int or null), price (USD number), store, category (or null),
   date_added_epoch (int or null, canonical sort key), date_added (Chicago ISO string or null),
-  image (url or null), url, description (plain text or null).
+  image (url or null), url, description (plain text or null),
+  product_id (per-dealer source id as a string; unique with `store`).
 
 Sold items filtered UPSTREAM. USD only. Prototype scope emits ONLY Electric/Acoustic Guitars.
 
@@ -173,6 +174,7 @@ Sold items filtered UPSTREAM. USD only. Prototype scope emits ONLY Electric/Acou
 | image            | item.images[0].url      | images[0].src           | field_instr_image_first.file.url      | media[0].fullUrl      |
 | url              | slug + id               | handle                  | alias                                 | urlPart               |
 | description      | description (HTML)      | body_html (HTML)        | field_instr_product_description.value | description (HTML)    |
+| product_id       | item.id (-> str)        | id (-> str)             | nid (-> str)                          | id (-> str)           |
 
 - Music City + Rumble Seat use a two-pass parse: deterministic first, LLM (Gemini 2.5 Flash)
   for deferred/ambiguous items. LLM parse cache keyed by title/name (immutable).

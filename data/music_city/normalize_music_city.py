@@ -28,7 +28,7 @@ LLM_TODO_PATH = os.path.join(HERE, "music_city_send_to_llm_list.json")
 # Shared helpers live one level up in data/ (single source of truth).
 sys.path.insert(0, os.path.dirname(HERE))
 from html_text import html_to_text  # noqa: E402
-from pipeline_common import epoch_to_chicago_iso, iso_to_epoch, to_number  # noqa: E402
+from pipeline_common import epoch_to_chicago_iso, iso_to_epoch, to_id, to_number  # noqa: E402
 
 STORE = "Music City Vintage"
 URL_TEMPLATE = "https://musiccityvintageguitars.com/products/{handle}"
@@ -88,6 +88,7 @@ def normalize(product, brand, year):
         "image": first_image(product),
         "url": URL_TEMPLATE.format(handle=handle) if handle else None,
         "description": html_to_text(product.get("body_html")),
+        "product_id": to_id(product.get("id")),
     }
 
 

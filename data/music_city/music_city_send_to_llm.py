@@ -10,7 +10,7 @@ is one source of truth for price/date/image/url/category).
 Reads:  data/music_city/music_city_send_to_llm_list.json   (id + title, from pass 1)
         data/music_city/music_city_raw.json                (for price/date/image/etc)
         data/music_city/music_city_llm_cache.json          (title -> parsed, prior runs)
-Writes: data/music_city/music_city_llm_normalized.json      (full records, 10-field schema)
+Writes: data/music_city/music_city_llm_normalized.json      (full records, gold schema)
         data/music_city/music_city_llm_cache.json          (pruned to current titles)
 
 The deterministic and LLM outputs are kept in SEPARATE files on purpose: re-running the
@@ -68,7 +68,7 @@ from llm_common import (  # noqa: E402
     make_client,
     parse_response,
 )
-from pipeline_common import atomic_write_json  # noqa: E402
+from pipeline_common import atomic_write_json, to_id  # noqa: E402
 
 # --- Chunking ----------------------------------------------------------------
 # Split the send-list into batches so each response stays small (avoids truncation
@@ -103,7 +103,7 @@ SYSTEM_PROMPT = (
 
 
 def build_record(product, brand, model, year):
-    """Full 10-field normalized record, using LLM brand/model/year + shared helpers."""
+    """Full normalized record, using LLM brand/model/year + shared helpers."""
     epoch = mc.iso_to_epoch(product.get("published_at"))
     handle = product.get("handle")
     return {
@@ -118,6 +118,7 @@ def build_record(product, brand, model, year):
         "image": mc.first_image(product),
         "url": mc.URL_TEMPLATE.format(handle=handle) if handle else None,
         "description": mc.html_to_text(product.get("body_html")),
+        "product_id": to_id(product.get("id")),
     }
 
 

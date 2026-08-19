@@ -1,6 +1,6 @@
 r"""Combine all per-store *_normalized.json (silver) -> one combined file (gold).
 
-Reads (silver layer, each already in the agreed 11-field schema):
+Reads (silver layer, each already in the agreed gold schema):
   data/carter/carter_normalized.json
   data/gruhn/gruhn_normalized.json
   data/music_city/music_city_normalized.json
@@ -56,6 +56,7 @@ SOURCE_FILES = [
 SCHEMA_KEYS = [
     "brand", "model", "year", "price", "store", "category",
     "date_added_epoch", "date_added", "image", "url", "description",
+    "product_id",
 ]
 
 # Cross-dealer category vocab: canonical singular form + accepted aliases.

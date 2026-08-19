@@ -34,6 +34,16 @@ def to_number(value):
         return None
 
 
+def to_id(value):
+    """Per-dealer source id -> string (or None). Gold stores product_id as a string
+    because the raw ids are mixed types across dealers (Carter/Rumble Seat strings,
+    Music City/Gruhn ints); coercing to str gives ONE column type. Uniqueness comes
+    from the (store, product_id) pair, since store already disambiguates dealers."""
+    if value is None:
+        return None
+    return str(value)
+
+
 def iso_to_epoch(value):
     """TZ-aware ISO timestamp -> Unix UTC seconds (int), or None for empty input.
 

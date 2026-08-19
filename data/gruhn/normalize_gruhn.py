@@ -29,7 +29,7 @@ OUT_PATH = HERE / "gruhn_normalized.json"
 # Shared helpers live one level up in data/ (single source of truth).
 sys.path.insert(0, str(HERE.parent))
 from html_text import html_to_text  # noqa: E402
-from pipeline_common import epoch_to_chicago_iso, get, to_number  # noqa: E402
+from pipeline_common import epoch_to_chicago_iso, get, to_id, to_number  # noqa: E402
 
 STORE = "Gruhn Guitars"
 URL_TEMPLATE = "https://guitars.com/{alias}"  # alias already has "inventory/..." prefix
@@ -112,6 +112,7 @@ def normalize(node):
         "image": get(node, "field_instr_image_first", "file", "url"),
         "url": URL_TEMPLATE.format(alias=node.get("alias", "")),
         "description": html_to_text(get(node, "field_instr_product_description", "value")),
+        "product_id": to_id(node.get("nid")),
     }
 
 
