@@ -22,5 +22,7 @@
 # 
 # m h  dom mon dow   command
 # nightly guitar-finder pipeline (8:00 UTC = 3am CT winter / 2am CT summer)
-0 8 * * * cd /home/james/nashville-guitar-finder && .venv/bin/python -m data.run_pipeline >> /home/james/nashville-guitar-finder/logs/pipeline.log 2>&1
+# One dated log file per run (pipeline-YYYY-MM-DD.log), then prune anything older
+# than 30 days. The prune uses ';' (not '&&') so it runs even if the pipeline fails.
+0 8 * * * cd /home/james/nashville-guitar-finder && .venv/bin/python -m data.run_pipeline > logs/pipeline-$(date +\%F).log 2>&1; find /home/james/nashville-guitar-finder/logs -name 'pipeline-*.log' -mtime +30 -delete
 30 8 * * * /usr/bin/sudo /bin/systemctl restart nashville-guitar-finder
