@@ -23,10 +23,11 @@ import logging
 import os
 
 from fastapi import FastAPI
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from pydantic import BaseModel
 
 from . import db_query
+from . import pages
 from . import query
 
 logger = logging.getLogger("guitar_finder")
@@ -36,7 +37,6 @@ FRONTEND_DIR = os.path.abspath(os.path.join(HERE, "..", "frontend"))
 INDEX_HTML = os.path.join(FRONTEND_DIR, "index.html")
 ABOUT_HTML = os.path.join(FRONTEND_DIR, "about.html")
 ROBOTS_TXT = os.path.join(FRONTEND_DIR, "robots.txt")
-SITEMAP_XML = os.path.join(FRONTEND_DIR, "sitemap.xml")
 FAVICON_SVG = os.path.join(FRONTEND_DIR, "favicon.svg")
 OG_IMAGE_PNG = os.path.join(FRONTEND_DIR, "og-image-v2.png")
 
@@ -130,7 +130,25 @@ def robots():
 
 @app.get("/sitemap.xml")
 def sitemap():
-    return FileResponse(SITEMAP_XML, media_type="application/xml")
+    """Dynamic sitemap enumerating every crawlable page (/, /about, 4 store hubs, and
+    every listing URL), rebuilt from the live DB so it tracks the daily inventory."""
+    return Response(pages.render_sitemap(DB), media_type="application/xml")
+
+
+@app.get("/store/{store_slug}")
+def store_hub(store_slug: str):
+    """Server-rendered hub page for one shop, linking all its listing pages so a
+    crawler can traverse into the inventory (the homepage is all JS)."""
+    body, status = pages.render_store(DB, store_slug)
+    return HTMLResponse(body, status_code=status)
+
+
+@app.get("/listing/{store_slug}/{product_id}")
+def listing_page(store_slug: str, product_id: str):
+    """Server-rendered detail page for one guitar, keyed by its stable
+    (store, product_id) identity. Adds aggregator value around the store blurb."""
+    body, status = pages.render_listing(DB, store_slug, product_id)
+    return HTMLResponse(body, status_code=status)
 
 
 @app.get("/favicon.svg")
