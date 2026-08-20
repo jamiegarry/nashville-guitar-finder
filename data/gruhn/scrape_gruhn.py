@@ -77,11 +77,12 @@ def scrape():
 
     instruments_list = list(instruments_by_id.values())
 
-    # Empty-inventory guard (fail loud). A successful-but-empty scrape is an
-    # anomaly (API maintenance / silent shape change), not a real empty catalog.
-    # Writing here would overwrite gruhn_raw.json with [], destroying good data.
-    # Refuse instead so the previous raw output is preserved untouched.
-    # (Same guard as Carter's discovery step and Music City's scraper.)
+    """Empty-inventory guard. A successful-but-empty scrape is an
+    anomaly (API maintenance / silent shape change), not a real empty catalog.
+    Writing here would overwrite gruhn_raw.json with [], destroying good data.
+    Refuse instead so the previous raw output is preserved untouched.
+    (Same guard as Carter's discovery step and Music City's scraper.)
+    """
     if not instruments_list:
         raise RuntimeError(
             "Scrape returned ZERO instruments. Refusing to overwrite "

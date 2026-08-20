@@ -117,14 +117,14 @@ def _row_values(seq, rec):
 def build_db(items, db_path=DB_PATH):
     """(Re)build the SQLite serving DB from an in-memory gold list.
 
-    Fail loud on an empty list (an empty rebuild almost certainly means an upstream
+    Raise error on an empty list (an empty rebuild almost certainly means an upstream
     file was wiped - refuse to publish an empty catalog). Builds to a .tmp file and
     os.replace()s it into place so a partially-built DB never becomes the live one.
     """
     if not isinstance(items, list) or not items:
         raise RuntimeError(
             "build_db got an empty/invalid gold list. Refusing to build an empty "
-            "inventory.db (fail loud). Run data/combine_normalized.py first."
+            "Run data/combine_normalized.py first."
         )
 
     db_path = Path(db_path)

@@ -18,7 +18,7 @@ Provider: Gemini via google-genai, mirroring the normalizer LLM passes (same
 client build, streaming call, temperature=0, JSON mime type). Secrets: reads
 GEMINI_API_KEY from the project .env (gitignored).
 
-Fail loud & fast: missing key / non-JSON LLM output all raise.
+Raise error if missing key / non-JSON LLM output all raise.
 """
 import json
 import os
@@ -133,15 +133,10 @@ FILTER_SYSTEM_PROMPT = (
 
 
 def make_client():
-    """Build the google-genai client. Fail loud if the key is missing."""
+    """Build the google-genai client. Raises if GEMINI_API_KEY is missing."""
     load_dotenv(ENV_PATH)
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        raise RuntimeError(
-            "GEMINI_API_KEY is empty/missing. Put your key in .env (GEMINI_API_KEY=...)."
-        )
     return genai.Client(
-        api_key=api_key,
+        api_key=os.environ.get("GEMINI_API_KEY"),
         http_options=types.HttpOptions(timeout=REQUEST_TIMEOUT_MS),
     )
 

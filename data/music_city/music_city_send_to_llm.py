@@ -32,7 +32,7 @@ PARSE CACHE (cost saver for the daily cron):
   - The cache is a cost memo, NOT inventory data; the normalized OUTPUT is still a full
     rewrite every run (honors the project's "each run = full rewrite" rule).
 
-FAIL LOUD & FAST:
+FAILURE MODEL:
   - The uncached titles are split into CHUNK_SIZE batches so each call's response stays
     small (a huge single call risks truncation / count mismatch).
   - Results accumulate in memory and files are written ATOMICALLY once at the end (temp

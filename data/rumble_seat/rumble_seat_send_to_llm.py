@@ -26,7 +26,7 @@ uncached names hit the LLM, so the daily cron pays only for new listings. Garbag
 to the current send list each run. The cache is a cost memo; the OUTPUT is still a full
 rewrite every run.
 
-FAIL LOUD & FAST: chunked with per-chunk count+id guardrails, bounded retry on transient
+FAILURE MODEL: chunked with per-chunk count+id guardrails, bounded retry on transient
 503/504/timeout, everything else raises, atomic writes so a killed run leaves no partial file.
 
 Secrets: reads GEMINI_API_KEY from .env (gitignored).

@@ -51,9 +51,9 @@ DEFAULT_PAGE_SIZE = 24
 
 app = FastAPI(title="Nashville Guitar Finder (local prototype)")
 
-# Read-only DB connection + Gemini client, opened once at import so every request is
-# fast. Fail loud here if the DB / key is missing. The connection is read-only (WAL);
-# the DB is rebuilt only by the pipeline, so serve-time is many concurrent readers.
+""" Read-only DB connection + Gemini client, opened once at import so every request is
+fast. Raise error if the DB / key is missing. The connection is read-only (WAL);
+the DB is rebuilt only by the pipeline, so serve-time is many concurrent readers."""
 DB = db_query.connect(read_only=True)
 CLIENT = query.make_client()
 (LISTINGS_LOADED,) = DB.execute("SELECT COUNT(*) FROM listings").fetchone()

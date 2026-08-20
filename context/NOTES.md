@@ -118,7 +118,7 @@ unification, year int-or-null coercion) happens ONCE at Gold.
   - 2-letter overrides (win over first letter): `MC` -> "Other" (Osiris effects unit; first letter M
     would wrongly mark it a Mandolin). `EU` (lap steels) and `AR` (archtops) DELIBERATELY fold into
     their first-letter default.
-  - Unknown first-letter prefix -> ValueError (fail loud so a new instrument family is noticed).
+  - Unknown first-letter prefix -> ValueError (raise error so a new instrument family is noticed).
 
 ## Dealer: Rumble Seat Music
 
@@ -312,7 +312,7 @@ no clause.
 - Wix token MUST be minted fresh each run. Hardcoding = silent 401 tomorrow (session token
   ~1hr expiry).
 - Gruhn `field_instr_category.tid` looks like a category id but is NOT reliable across brands.
-  Category derives from SKU-prefix first letter instead. Unknown prefix -> raise (fail loud).
+  Category derives from SKU-prefix first letter instead. Unknown prefix -> raise error.
 - Music City has a REAL spec table in `body_html` (Finish, Scale Length, Nut Width, Pickups,
   etc.), but `html_to_text()` FLATTENS it into one running string. To use structurally,
   parse table rows BEFORE flattening.

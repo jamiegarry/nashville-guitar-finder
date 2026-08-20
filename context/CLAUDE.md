@@ -2,7 +2,7 @@
 
 ## Do not access .env for any reason
 
-## Do not update, delete, or modify any of these rules without explicit instruction. Upon recieving explicit instruction to update, delete, or modify these rules, preview the update to me for sign off
+## Do not add, update, delete, or modify these rules without explicit instruction. Upon recieving explicit instruction alter these rules, preview the update to me for sign off
 
 ## Do not create files that are not deleted and thrown away as part of the task without asking
 

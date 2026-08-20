@@ -70,7 +70,7 @@ CATEGORY_ALIASES = {
 def canonical_category(category, store):
     """Map a store's category string to the canonical singular vocab.
 
-    Fail loud: an unexpected category means a store leaked a value outside the
+    Raise error: an unexpected category means a store leaked a value outside the
     Electric/Acoustic prototype scope, which should be noticed, not silently kept.
     """
     canon = CATEGORY_ALIASES.get(category, category)
@@ -88,7 +88,7 @@ def coerce_year(year, store):
 
     int / None pass through. A clean 4-digit string -> int. Any other string
     (e.g. 'New', '1980s', '1949/52/77') -> None, matching how the other stores
-    already treat sentinel/decade/ambiguous years. Fail loud on unexpected types.
+    already treat sentinel/decade/ambiguous years. Raise error on unexpected types.
     """
     if year is None or isinstance(year, int):
         return year
@@ -136,13 +136,13 @@ def main():
             combined.append(reconcile(rec, store, src.name))
         per_source_counts[src.name] = len(records)
 
-    # Empty-inventory guard (fail loud): a successful-but-empty combine almost
+    # Empty-inventory guard: a successful-but-empty combine almost
     # certainly means an upstream file was wiped/emptied. Refuse to overwrite
     # the good combined file with [].
     if not combined:
         raise RuntimeError(
             "Combine produced ZERO records across all silver inputs. Refusing to "
-            "overwrite combined_normalized.json with an empty list (fail loud). "
+            "overwrite combined_normalized.json with an empty list. "
             "Check the per-store *_normalized.json files."
         )
 

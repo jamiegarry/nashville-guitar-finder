@@ -12,7 +12,7 @@ maps 1:1 to the tid, and its FIRST LETTER is the broad instrument type Gruhn ass
 (A=Acoustic, E=Electric, B=Bass, J=Banjo, M=Mandolin, P=Amp, R=Resonator, T=Tenor,
 U=Ukulele, C=Case). We key category off that first letter (robust to new brands, which
 reuse existing "misc" buckets like AM/EZ) plus a tiny 2-letter override for the rare
-prefix that doesn't match its letter's default. Unknown first letter -> fail loud.
+prefix that doesn't match its letter's default. Unknown first letter -> raise error.
 See context/NOTES.md "Gruhn category mapping" for the full rationale.
 
 PROTOTYPE SCOPE: only "Electric Guitar" and "Acoustic Guitar" are emitted (matches
@@ -76,7 +76,7 @@ def category_of(node):
 
     2-letter override wins; otherwise the first letter decides. An SKU prefix
     whose first letter we don't recognize is a genuinely new instrument family:
-    fail loud so it can't be silently mislabeled (see module docstring / NOTES.md).
+    raise error so it can't be silently mislabeled (see module docstring / NOTES.md).
     """
     prefix = sku_prefix(node)
     if prefix in PREFIX_OVERRIDE:

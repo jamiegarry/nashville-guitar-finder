@@ -153,11 +153,11 @@ def scrape():
 
     products_list = list(products_by_id.values())
 
-    # Empty-inventory guard (fail loud). A successful-but-empty scrape is an anomaly
-    # (API maintenance / silent shape change), not a real zero-inventory shop. Writing
-    # here would overwrite rumble_seat_raw.json with [], destroying good data. Refuse
-    # instead so the previous raw output is preserved untouched. (Same guard as the
-    # other 3 scrapers.)
+    """ Empty-inventory guard. A successful-but-empty scrape is an anomaly
+    (API maintenance / silent shape change), not a real zero-inventory shop. Writing
+    here would overwrite rumble_seat_raw.json with [], destroying good data. Refuse
+    instead so the previous raw output is preserved untouched. (Same guard as the
+    other 3 scrapers.) """
     if not products_list:
         raise RuntimeError(
             "Scrape returned ZERO products. Refusing to overwrite "

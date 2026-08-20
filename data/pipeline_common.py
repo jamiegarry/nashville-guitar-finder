@@ -50,8 +50,7 @@ def iso_to_epoch(value):
     Handles both the trailing-'Z' UTC form (Carter's approvedAt) and an explicit
     offset like '-05:00' (Music City's published_at): both parse to an aware
     datetime, whose .timestamp() is the same epoch regardless of the offset used.
-    Fail loud on a genuinely unparseable non-empty value (matches the project's
-    fail-fast rule - a malformed date should be noticed, not silently dropped).
+    Raise error on a genuinely unparseable non-empty value.
     """
     if not value:
         return None

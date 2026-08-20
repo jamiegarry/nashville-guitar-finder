@@ -50,7 +50,7 @@ def connect(db_path=DB_PATH, read_only=False):
     """Open the serving DB. read_only=True uses a URI + WAL for concurrent readers.
 
     The serve-time app is read-only (the DB is rebuilt only by the cron), which is
-    SQLite's best case: WAL mode lets many readers run concurrently. Fail loud if
+    SQLite's best case: WAL mode lets many readers run concurrently. Raise error if
     the DB file is missing (run data/build_inventory_db.py first).
     """
     db_path = Path(db_path)

@@ -39,16 +39,10 @@ _ENV_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".env
 
 
 def make_client():
-    """Build the google-genai client. Fail loud if the key is missing."""
+    """Build the google-genai client. Raises if GEMINI_API_KEY is missing."""
     load_dotenv(_ENV_PATH)
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        raise RuntimeError(
-            "GEMINI_API_KEY is empty/missing. Paste your key into .env "
-            "(GEMINI_API_KEY=...) before running."
-        )
     return genai.Client(
-        api_key=api_key,
+        api_key=os.environ.get("GEMINI_API_KEY"),
         http_options=types.HttpOptions(timeout=REQUEST_TIMEOUT_MS),
     )
 
@@ -82,7 +76,7 @@ def is_retryable(exc):
 
 
 def call_llm_with_retry(client, payload, system_prompt):
-    """Call the LLM, retrying ONLY transient errors (bounded). Else fail loud."""
+    """Call the LLM, retrying ONLY transient errors (bounded). Else raise error."""
     for attempt in range(MAX_RETRIES + 1):
         try:
             return call_llm(client, payload, system_prompt)
@@ -106,7 +100,7 @@ def strip_fences(text):
 
 
 def parse_response(raw):
-    """json.loads the response, accepting a bare array or {"...": [...]}. Fail loud."""
+    """json.loads the response, accepting a bare array or {"...": [...]}. Raise error."""
     cleaned = strip_fences(raw)
     try:
         data = json.loads(cleaned)

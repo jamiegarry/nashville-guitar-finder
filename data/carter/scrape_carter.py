@@ -490,10 +490,11 @@ def main():
         f"(API listing total {total_count})"
     )
 
-    # Empty-inventory guard (fail loud). A successful-but-empty discovery is an
-    # anomaly (API maintenance / silent shape change), not a real zero-inventory
-    # shop. Writing here would overwrite carter_raw.json with [], destroying good
-    # data. Refuse instead so the previous raw output is preserved untouched.
+    """Empty-inventory guard. A successful-but-empty discovery is an
+    anomaly (API maintenance / silent shape change), not a real zero-inventory
+    shop. Writing here would overwrite carter_raw.json with [], destroying good
+    data. Refuse instead so the previous raw output is preserved untouched."""
+
     if not current_item_ids:
         raise RuntimeError(
             "Discovery returned ZERO item ids. Refusing to overwrite "
