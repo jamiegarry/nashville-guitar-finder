@@ -15,24 +15,7 @@ structured filter. Every result links back to the dealer's own listing.
 
 ## Design decisions
 
-**The LLM interprets the question; the database finds the guitars.** No RAG, no
-embeddings, no inventory in the prompt. Gemini uses its own knowledge of guitars to turn
-a vague question ("something bluesy under 3k") into a structured filter of brands,
-models, keywords and price, and SQLite decides what's actually in stock. The prompt
-stays small and the same size however large the inventory grows, there's no vector
-index to rebuild when stock changes nightly, and the model can't invent a listing.
-The tradeoff: the model guesses without seeing stock, so a sensible filter can still
-match nothing.
-
-**Rules first, LLM for the long tail.** Each dealer's titles are parsed
-deterministically where possible. The ambiguous remainder (multi-year reissues, house
-brands, inconsistent naming) goes to an LLM instead of an ever-growing pile of regex.
-Parses are cached by title, so a nightly run only pays for new listings, and the LLM
-output is kept in a separate file from the deterministic output so either pass can be
-re-run without overwriting the other.
-
-**The LLM is optional for search.** The dropdown filter panel builds the same filter
-object directly and skips the model entirely: same validation, same SQL, no cost.
+**Leaning on LLM training data for abstraction** Gemini uses its own knowledge of guitars to translate user queries into sql queries against a database it doesn't read or access. This keeps prompts small and does not require RAG embedding. Training data is also utilized to handle data classification for edgecase that aren't covered under very simple regex patterns in the pipeline. For example, a "1959 Reissue 2008 Fender Stratocaster" can be properly classified as produciton year 2008 without complex regex to handle every itteration of "2008 1959 Fender Startocaster" etc. These classification calls are only made on new entries, which are few at this scale. Users are not required to use the LLM to filter through all inventory.
 
 ## How it works
 
