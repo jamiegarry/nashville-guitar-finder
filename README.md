@@ -13,6 +13,27 @@ database. A FastAPI app queries that database; a Gemini call turns a plain-Engli
 question ("something bluesy under 3k", "Martin dreadnoughts from the 50s") into a
 structured filter. Every result links back to the dealer's own listing.
 
+## Design decisions
+
+**The LLM interprets the question; the database finds the guitars.** No RAG, no
+embeddings, no inventory in the prompt. Gemini uses its own knowledge of guitars to turn
+a vague question ("something bluesy under 3k") into a structured filter of brands,
+models, keywords and price, and SQLite decides what's actually in stock. The prompt
+stays small and the same size however large the inventory grows, there's no vector
+index to rebuild when stock changes nightly, and the model can't invent a listing.
+The tradeoff: the model guesses without seeing stock, so a sensible filter can still
+match nothing.
+
+**Rules first, LLM for the long tail.** Each dealer's titles are parsed
+deterministically where possible. The ambiguous remainder (multi-year reissues, house
+brands, inconsistent naming) goes to an LLM instead of an ever-growing pile of regex.
+Parses are cached by title, so a nightly run only pays for new listings, and the LLM
+output is kept in a separate file from the deterministic output so either pass can be
+re-run without overwriting the other.
+
+**The LLM is optional for search.** The dropdown filter panel builds the same filter
+object directly and skips the model entirely: same validation, same SQL, no cost.
+
 ## How it works
 
 ```
@@ -40,9 +61,6 @@ from a fixed vocabulary (`brand`, `year_min`, `price_max`, `keywords`, `spec_all
 recognize, then [db_query.py](app/backend/db_query.py) renders what survives into
 parameterized SQL. So every guitar shown is a real row, and a prompt-injection attempt
 can at worst produce a strange-but-safe filter.
-
-The on-page dropdown panel sends a filter object directly and skips the model call
-entirely — same validation, same SQL, no token cost.
 
 ### Graceful degradation
 

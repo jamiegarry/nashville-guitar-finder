@@ -21,8 +21,10 @@ Then open http://127.0.0.1:8000  (add --reload for auto-restart while editing).
 """
 import logging
 import os
+import threading
+import time
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, Response
 from pydantic import BaseModel
 
@@ -42,6 +44,11 @@ OG_IMAGE_PNG = os.path.join(FRONTEND_DIR, "og-image-v2.png")
 
 # Reject absurdly long input BEFORE spending an LLM call on it.
 MAX_QUESTION_LENGTH = 500
+
+# Per-IP cap on /api/chat so one visitor can't burn the shared Gemini quota.
+CHAT_LIMIT_PER_MINUTE = 10
+_chat_hits = {}
+_chat_lock = threading.Lock()
 
 # Server-side pagination: how many result cards a single response ships. The full
 # match set (~2700 rows, 2.56 MB with descriptions) is NEVER sent at once - the
@@ -111,6 +118,23 @@ def _paginate(filt, offset, page_size):
         resp["suggestion_count"] = 0
         resp["suggestions"] = []
     return resp
+
+
+def _client_ip(request):
+    """Cloudflare sets CF-Connecting-IP in production; locally there is no
+    Cloudflare, so use the connection address instead."""
+    return request.headers.get("CF-Connecting-IP") or request.client.host
+
+
+def _rate_limited(ip):
+    now = time.monotonic()
+    with _chat_lock:
+        recent = [t for t in _chat_hits.get(ip, []) if now - t < 60]
+        limited = len(recent) >= CHAT_LIMIT_PER_MINUTE
+        if not limited:
+            recent.append(now)
+        _chat_hits[ip] = recent
+        return limited
 
 
 @app.get("/")
@@ -189,7 +213,7 @@ def filter_listings(req: FilterRequest):
 
 
 @app.post("/api/chat")
-def chat(req: ChatRequest):
+def chat(req: ChatRequest, request: Request):
     question = (req.question or "").strip()
     if not question:
         return {"filter": {}, "count": 0, "results": [], "error": "Empty question."}
@@ -199,6 +223,14 @@ def chat(req: ChatRequest):
             "count": 0,
             "results": [],
             "error": f"Question is too long (max {MAX_QUESTION_LENGTH} characters).",
+        }
+    if _rate_limited(_client_ip(request)):
+        return {
+            "filter": {},
+            "count": 0,
+            "results": [],
+            "error": "Too many questions in a short time. Wait a minute, "
+            "or use the filters, which have no limit.",
         }
 
     # NOTE: the batch pipeline fails loud, but this is a live web boundary - a raised

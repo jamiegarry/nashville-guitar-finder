@@ -29,7 +29,6 @@ scrape_log.txt
 # is published, so a new notes file can never leak by accident.
 # (Public architecture summary lives in README.md; agent rules in CLAUDE.md.)
 context/
-CLAUDE.md
 
 # Secrets (API keys etc.) - never commit
 .env
