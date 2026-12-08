@@ -12,9 +12,9 @@ Writes (gold layer):
   data/combined_normalized.json   (full rewrite each run; one entry per listing)
   data/inventory.db               (DERIVED serving DB, rebuilt from gold each run)
 
-This is the GOLD step: the only place cross-dealer reconciliation happens
-(see context/NOTES.md "LAYERING DECISION"). The per-store files are already
-source-faithful; here we make the vocab consistent across dealers:
+This is the GOLD step: the only place cross-dealer reconciliation happens.
+The per-store files are already source-faithful; here we make the vocab
+consistent across dealers:
 
   - CATEGORY: Carter emits plural ("Electric Guitars"); everyone else singular.
     We canonicalize to the singular form so the chatbot filters on ONE vocab.
@@ -26,7 +26,7 @@ source-faithful; here we make the vocab consistent across dealers:
 No cross-store dedup: each dealer sells distinct physical instruments, so the
 same guitar cannot appear at two shops. Records are simply concatenated.
 
-Run with -u in the Trae sandbox (same buffering reason as the scrapers/normalizers):
+Run with -u (unbuffered output, so progress streams live):
   .\.venv\Scripts\python.exe -u data\combine_normalized.py
 """
 import json
@@ -42,7 +42,7 @@ from pipeline_common import atomic_write_json  # noqa: E402
 from build_inventory_db import build_db  # noqa: E402
 
 # Silver inputs (relative to data/). LLM-pass files union with their store's
-# deterministic file (neither pass clobbers the other; see NOTES.md).
+# deterministic file (neither pass clobbers the other).
 SOURCE_FILES = [
     HERE / "carter" / "carter_normalized.json",
     HERE / "gruhn" / "gruhn_normalized.json",
@@ -149,9 +149,9 @@ def main():
     atomic_write_json(OUT_PATH, combined)
 
     # Rebuild the DERIVED, DISPOSABLE SQLite serving DB from the gold we just wrote
-    # (drop + recreate - maps onto the "full rewrite each run" ethos; see NOTES.md
-    # "SWITCH TO SQLITE"). Gold JSON stays the canonical layer; the DB is a serving
-    # materialization the chat app queries from.
+    # (drop + recreate - maps onto the "full rewrite each run" ethos). Gold JSON
+    # stays the canonical layer; the DB is a serving materialization the chat app
+    # queries from.
     build_db(combined)
 
     print("per-source records:")

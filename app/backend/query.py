@@ -1,18 +1,16 @@
 r"""LLM -> structured filter object (the query BRAIN's language half).
 
-This is the query brain for the chat prototype. The design goal (from
-context/NOTES.md "Chat query plan") is ACCURACY, not fluency: the LLM NEVER
-invents guitars. It only translates the user's natural-language question into a
-small, strict JSON FILTER object. That filter is then applied DETERMINISTICALLY
-against the SQLite serving DB by app/backend/db_query.py, so every guitar shown is
-a real row from our data.
+This is the query brain for the chat prototype. The design goal is ACCURACY, not
+fluency: the LLM NEVER invents guitars. It only translates the user's
+natural-language question into a small, strict JSON FILTER object. That filter is
+then applied DETERMINISTICALLY against the SQLite serving DB by
+app/backend/db_query.py, so every guitar shown is a real row from our data.
 
 This module owns ONLY the LLM half (build the filter + validate it). The
 deterministic selection/facets that used to live here moved to db_query.py during
-the SQLite migration (proven row-for-row identical first; see NOTES.md
-"SWITCH TO SQLITE"). _validate_filter stays here because it is the choke point
-between the (untrusted) LLM output and the selection code, and BOTH the chat path
-and the panel path call it.
+the SQLite migration (proven row-for-row identical first). _validate_filter stays
+here because it is the choke point between the (untrusted) LLM output and the
+selection code, and BOTH the chat path and the panel path call it.
 
 Provider: Gemini via google-genai, mirroring the normalizer LLM passes (same
 client build, streaming call, temperature=0, JSON mime type). Secrets: reads

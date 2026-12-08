@@ -4,7 +4,7 @@ Rumble Seat Music (rumbleseatmusic.com) - bronze layer scraper.
 Pulls the full current inventory from the Rumble Seat Music store (built on Wix Stores)
 and writes a verbatim (bronze) dump of every product object to data/rumble_seat_raw.json.
 
-Notes / recon (see context/NOTES.md):
+Notes / recon:
 - Site is built on Wix (Wix Stores). robots.txt allows crawling.
 - Data comes from the Wix Stores GraphQL API:
     POST https://www.rumbleseatmusic.com/_api/wix-ecommerce-storefront-web/api

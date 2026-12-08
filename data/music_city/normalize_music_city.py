@@ -5,7 +5,7 @@ Writes: data/music_city/music_city_normalized.json
         data/music_city/music_city_send_to_llm_list.json  (items deferred to a later LLM pass)
 
 Brand comes from Shopify `vendor` (clean for real brands). model/year use a TWO-PASS
-approach to minimise LLM load (see NOTES.md "Music City parse approach"):
+approach to minimise LLM load:
   Pass 1 (this file, deterministic): title year-token scan.
     - exactly ONE 4-digit year  -> that's `year`; model = title minus year + leading brand.
     - ZERO years                -> year = null; model = title minus leading brand.
@@ -13,7 +13,7 @@ approach to minimise LLM load (see NOTES.md "Music City parse approach"):
   Pass 2 (NOT built here): LLM parse of the deferred items (needs an API key).
 
 PROTOTYPE SCOPE: only "Electric Guitar" and "Acoustic Guitar" product_types are emitted.
-Run with -u in the Trae sandbox (same buffering reason as the scrapers).
+Run with -u (unbuffered output, so progress streams live).
 """
 import json
 import os

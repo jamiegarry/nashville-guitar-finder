@@ -42,7 +42,7 @@ Caching / resume behavior:
   date-named discovery folders; the persistent detail_cache.json is never touched).
 - Final output is written only after every current item id has detail data (fail-loud).
 
-Run with -u in the Trae sandbox:
+Run with -u (unbuffered output, so progress streams live):
     .\.venv\Scripts\python.exe -u data\carter\scrape_carter.py
 """
 

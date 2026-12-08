@@ -4,7 +4,7 @@ Gruhn Guitars (guitars.com) - bronze layer scraper.
 Pulls the full instrument catalog from the Gruhn Guitars backend API and writes a
 verbatim (bronze) dump of every instrument object to data/gruhn_raw.json.
 
-Notes / recon (see context/NOTES.md):
+Notes / recon:
 - Custom JS-rendered site. Real data comes from a separate backend API at
   api.guitars.com (Laravel/Drupal). No auth required; just send Origin/Referer.
 - Listings endpoint: https://api.guitars.com/api/instruments?page=N

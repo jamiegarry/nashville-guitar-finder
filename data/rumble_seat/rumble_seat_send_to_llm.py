@@ -31,7 +31,7 @@ FAILURE MODEL: chunked with per-chunk count+id guardrails, bounded retry on tran
 
 Secrets: reads GEMINI_API_KEY from .env (gitignored).
 
-Run with -u in the Trae sandbox (same buffering reason as the scrapers):
+Run with -u (unbuffered output, so progress streams live):
     .\.venv\Scripts\python.exe -u data\rumble_seat\rumble_seat_send_to_llm.py
 """
 import json

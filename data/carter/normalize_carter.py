@@ -29,7 +29,7 @@ Output schema:
 PROTOTYPE SCOPE: only "Electric Guitars" and "Acoustic Guitars" categories are emitted
 (Carter's OWN plural vocab; cross-dealer vocab reconciliation is deferred to the combine/gold step).
 
-Run with -u in the Trae sandbox:
+Run with -u (unbuffered output, so progress streams live):
     .\.venv\Scripts\python.exe -u data\carter\normalize_carter.py
 """
 

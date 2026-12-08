@@ -22,7 +22,7 @@ Clean items (brand present + resolvable year + resolved category) are done here 
 PROTOTYPE SCOPE: only "Electric Guitar" and "Acoustic Guitar" are emitted (matches the
 other dealers). Non-guitars whose name contains an exclude keyword are dropped outright.
 
-Run with -u in the Trae sandbox (same buffering reason as the scrapers):
+Run with -u (unbuffered output, so progress streams live):
     .\.venv\Scripts\python.exe -u data\rumble_seat\normalize_rumble_seat.py
 """
 import json

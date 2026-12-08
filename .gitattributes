@@ -1,0 +1,8 @@
+# This project started on Windows and moved to Mac, which left some files with
+# Windows line endings and some with Unix ones. Everything is Unix (LF) now;
+# these rules keep it that way no matter which machine commits next.
+* text=auto eol=lf
+
+# Binary assets: never translate anything inside them.
+*.png binary
+*.ico binary

@@ -4,7 +4,7 @@ Music City Vintage Guitars - bronze layer scraper.
 Pulls the full current inventory from the Music City Vintage Guitars Shopify store
 and writes a verbatim (bronze) dump of every product object to data/music_city_raw.json.
 
-Notes / recon (see context/NOTES.md):
+Notes / recon:
 - Standard Shopify store. Public endpoint: /products.json (no auth).
 - robots.txt explicitly allows crawling public product data.
 - Pagination: ?limit=250&page=N (250 = Shopify max). Loop incrementing page until a

@@ -1,6 +1,6 @@
 r"""SQLite twin of app.backend.query's deterministic selection layer.
 
-PURPOSE (context/NOTES.md "SWITCH TO SQLITE"): this reproduces
+PURPOSE: this reproduces
 query.apply_filter / compute_facets / compute_dependent_facets against the
 DERIVED SQLite serving DB (data/inventory.db, built by data/build_inventory_db.py),
 speaking the EXACT SAME filter-dict contract. Nothing else in the stack changes.

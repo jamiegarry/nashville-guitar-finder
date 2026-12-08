@@ -4,7 +4,7 @@ Dealer descriptions arrive as HTML (Carter top-level `description`, Music City
 `body_html`, Rumble Seat `description`) or semi-plain text (Gruhn
 `field_instr_product_description.value`). This module turns any of them into
 clean, tag-free plain text so the normalized `description` field is uniform and
-easy to keyword-search later (see NOTES.md "SPEC FILTERS / FUZZY SEARCH").
+easy to keyword-search later.
 
 Why stdlib and not a regex tag-stripper: a naive re.sub("<[^>]+>", "") breaks on
 real-world HTML (attributes containing ">", comments, <script>/<style> blocks).

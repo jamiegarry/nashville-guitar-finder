@@ -1,9 +1,9 @@
 r"""Build the DERIVED, DISPOSABLE SQLite serving DB from the gold combined file.
 
 The DB is NOT a new canonical layer - Bronze/Silver/Gold JSON stay the source of
-truth (see context/NOTES.md "SWITCH TO SQLITE"). This just materializes gold into
-an in-process SQLite file the query layer can serve from. It is DROPPED + RECREATED
-every run, which maps cleanly onto the project's "full rewrite each run" ethos.
+truth. This just materializes gold into an in-process SQLite file the query layer
+can serve from. It is DROPPED + RECREATED every run, which maps cleanly onto the
+project's "full rewrite each run" ethos.
 
 Reads : data/combined_normalized.json   (gold; the 12-field schema)
 Writes: data/inventory.db                (built to a .tmp then atomically replaced)
@@ -20,7 +20,7 @@ EXACTLY:
   - lc_bm     : lc_brand + " " + lc_model  == the Python "haystack" (brand+model).
   - lc_spec   : lc_bm + " " + lower(description or "") == the Python "spec_haystack".
 
-Run with -u in the Trae sandbox (same buffering reason as the other pipeline scripts):
+Run with -u (unbuffered output, so progress streams live):
   .\.venv\Scripts\python.exe -u data\build_inventory_db.py
 """
 import json

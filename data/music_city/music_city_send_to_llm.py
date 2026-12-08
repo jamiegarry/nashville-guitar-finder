@@ -45,7 +45,7 @@ FAILURE MODEL:
 
 Secrets: reads GEMINI_API_KEY from .env (gitignored).
 
-Run with -u in the Trae sandbox (same buffering reason as the scrapers):
+Run with -u (unbuffered output, so progress streams live):
     .\.venv\Scripts\python.exe -u data\music_city\music_city_send_to_llm.py
 """
 import json

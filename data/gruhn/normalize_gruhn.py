@@ -4,7 +4,7 @@ Reads:  data/gruhn/gruhn_raw.json   (verbatim REST nodes)
 Writes: data/gruhn/gruhn_normalized.json
 
 Gruhn fields are already cleanly separated (no title parsing / no LLM needed).
-Run with -u in the Trae sandbox (same buffering reason as the scrapers).
+Run with -u (unbuffered output, so progress streams live).
 
 CATEGORY: Gruhn's raw node has NO category name, only a numeric field_instr_category.tid
 and a SKU prefix in field_gruhn_category_id.value (e.g. "EB7468" -> "EB"). The SKU prefix
@@ -13,7 +13,6 @@ maps 1:1 to the tid, and its FIRST LETTER is the broad instrument type Gruhn ass
 U=Ukulele, C=Case). We key category off that first letter (robust to new brands, which
 reuse existing "misc" buckets like AM/EZ) plus a tiny 2-letter override for the rare
 prefix that doesn't match its letter's default. Unknown first letter -> raise error.
-See context/NOTES.md "Gruhn category mapping" for the full rationale.
 
 PROTOTYPE SCOPE: only "Electric Guitar" and "Acoustic Guitar" are emitted (matches
 Carter + Music City). Widen later by editing ALLOWED_CATEGORIES; raw keeps everything.
@@ -76,7 +75,7 @@ def category_of(node):
 
     2-letter override wins; otherwise the first letter decides. An SKU prefix
     whose first letter we don't recognize is a genuinely new instrument family:
-    raise error so it can't be silently mislabeled (see module docstring / NOTES.md).
+    raise error so it can't be silently mislabeled (see module docstring).
     """
     prefix = sku_prefix(node)
     if prefix in PREFIX_OVERRIDE:
@@ -92,7 +91,7 @@ def category_of(node):
         raise ValueError(
             f"Gruhn node nid={node.get('nid')} has unrecognized SKU prefix "
             f"{prefix!r} (first letter {letter!r} not in FIRST_LETTER_CATEGORY). "
-            "New instrument family? Update the map (see NOTES.md)."
+            "New instrument family? Update the map."
         )
     return FIRST_LETTER_CATEGORY[letter]
 
