@@ -493,30 +493,64 @@
       if (e.key === "Escape") closeDesc();
     });
 
+    function make(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function extLink(className, href, text) {
+      const a = make("a", className, text);
+      a.setAttribute("href", href);
+      a.setAttribute("target", "_blank");
+      a.setAttribute("rel", "noopener");
+      return a;
+    }
+
     function card(item) {
-      const el = document.createElement("div");
-      el.className = "card";
+      const el = make("div", "card");
       const year = item.year ? item.year + " " : "";
-      const img = item.image
-        ? `<div class="imgwrap"><a class="imglink" href="${item.url}" target="_blank" rel="noopener"><img src="${item.image}" alt="" loading="lazy"
-             onerror="this.parentElement.parentElement.innerHTML='<span class=\\'noimg\\'>No image</span>'"></a></div>`
-        : `<div class="imgwrap"><span class="noimg">No image</span></div>`;
-      el.innerHTML = `
-        ${img}
-        <div class="body">
-          <span class="brand" title="Show all ${item.brand ?? ""}">${item.brand ?? ""}</span>
-          <a class="model" href="${item.url}" target="_blank" rel="noopener">${year}${item.model ?? ""}</a>
-          <span class="meta">${item.category ?? ""}</span>
-          <span class="price">${fmtPrice(item.price)}</span>
-          <button type="button" class="desc-btn">Read description</button>
-        </div>
-        <div class="foot">
-          <span class="store">${item.store ?? ""}${item.date_added ? ` · Listed ${fmtDate(item.date_added)}` : ""}</span>
-          <a class="view" href="${item.url}" target="_blank" rel="noopener">View →</a>
-        </div>`;
-      el.querySelector(".desc-btn").addEventListener("click", () => openDesc(item));
+      const url = item.url;
+
+      const imgwrap = make("div", "imgwrap");
+      const noImg = () => imgwrap.replaceChildren(make("span", "noimg", "No image"));
+      if (item.image) {
+        const link = extLink("imglink", url);
+        const img = make("img");
+        img.setAttribute("src", item.image);
+        img.setAttribute("alt", "");
+        img.setAttribute("loading", "lazy");
+        img.addEventListener("error", noImg);
+        link.appendChild(img);
+        imgwrap.appendChild(link);
+      } else {
+        noImg();
+      }
+
+      const body = make("div", "body");
+      const brand = make("span", "brand", item.brand ?? "");
+      brand.setAttribute("title", `Show all ${item.brand ?? ""}`);
+      const descBtn = make("button", "desc-btn", "Read description");
+      descBtn.setAttribute("type", "button");
+      body.append(
+        brand,
+        extLink("model", url, year + (item.model ?? "")),
+        make("span", "meta", item.category ?? ""),
+        make("span", "price", fmtPrice(item.price)),
+        descBtn,
+      );
+
+      const foot = make("div", "foot");
+      foot.append(
+        make("span", "store", (item.store ?? "") + (item.date_added ? ` · Listed ${fmtDate(item.date_added)}` : "")),
+        extLink("view", url, "View →"),
+      );
+
+      el.append(imgwrap, body, foot);
+      descBtn.addEventListener("click", () => openDesc(item));
       if (item.brand) {
-        el.querySelector(".brand").addEventListener("click", () => filterByBrand(item.brand));
+        brand.addEventListener("click", () => filterByBrand(item.brand));
       }
       return el;
     }
